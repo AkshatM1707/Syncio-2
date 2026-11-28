@@ -28,15 +28,15 @@ const WorkspaceIdLayout = ({ children }: WorkspaceIdLayoutProps) => {
         >
           <ResizablePanel
             id="channel-sidebar"
-            defaultSize={22}
-            minSize={16}
-            maxSize={40}
-            className="min-w-[200px]"
+            defaultSize={280}
+            minSize={200}
+            maxSize={520}
+            groupResizeBehavior="preserve-pixel-size"
           >
             <ChannelSidebar />
           </ResizablePanel>
-          <ResizableHandle withHandle className="bg-[#3F1543] w-px border-l border-white/10" />
-          <ResizablePanel id="main" defaultSize={78} minSize={40}>
+          <ResizableHandle withHandle className="w-1.5 bg-[#3F1543] hover:bg-white/25 transition-colors" />
+          <ResizablePanel id="main" minSize={400}>
             <div className="h-full min-w-0 bg-white">{children}</div>
           </ResizablePanel>
         </ResizablePanelGroup>
