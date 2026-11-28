@@ -5,13 +5,24 @@ import * as ResizablePrimitive from "react-resizable-panels"
 
 import { cn } from "@/lib/utils"
 
+type ResizablePanelGroupProps = ResizablePrimitive.GroupProps & {
+  /** @deprecated Use `orientation` — v3 API; stripped so it is not passed to the DOM */
+  direction?: "horizontal" | "vertical";
+  /** @deprecated Use `useDefaultLayout` + `id` — v3 API; stripped so it is not passed to the DOM */
+  autoSaveId?: string;
+};
+
 function ResizablePanelGroup({
   className,
+  direction,
+  autoSaveId: _autoSaveId,
+  orientation,
   ...props
-}: ResizablePrimitive.GroupProps) {
+}: ResizablePanelGroupProps) {
   return (
     <ResizablePrimitive.Group
       data-slot="resizable-panel-group"
+      orientation={orientation ?? direction}
       className={cn(
         "flex h-full w-full aria-[orientation=vertical]:flex-col",
         className
