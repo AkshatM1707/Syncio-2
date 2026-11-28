@@ -1,6 +1,17 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
+const JOIN_CODE_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz";
+const JOIN_CODE_LENGTH = 6;
+
+function generateJoinCode(length = JOIN_CODE_LENGTH) {
+  let code = "";
+  for (let i = 0; i < length; i++) {
+    code += JOIN_CODE_ALPHABET[Math.floor(Math.random() * JOIN_CODE_ALPHABET.length)];
+  }
+  return code;
+}
+
 export const create = mutation({
   args: {
     name: v.string(),
@@ -20,7 +31,7 @@ export const create = mutation({
     }
     const userId = user._id;
 
-    const joinCode = "123456";
+    const joinCode = generateJoinCode();
 
     const workspaceId = await ctx.db.insert("workspaces", {
       name: args.name,
