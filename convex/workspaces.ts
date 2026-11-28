@@ -86,6 +86,27 @@ export const getByID = query({
     if (!identity) {
       return null;
     }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("byExternalId", (q) => q.eq("externalId", identity.subject))
+      .unique();
+
+    if (!user) {
+      return null;
+    }
+
+    const member = await ctx.db
+      .query("members")
+      .withIndex("by_workspace_id_user_id", (q) =>
+        q.eq("workspaceId", args.id).eq("userId", user._id)
+      )
+      .unique();
+
+    if (!member) {
+      return null;
+    }
+
     return await ctx.db.get(args.id);
   },
 });
