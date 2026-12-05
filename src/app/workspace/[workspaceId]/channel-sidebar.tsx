@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Hash, Loader2, Plus } from "lucide-react";
+import { useToggle } from "react-use";
+import { ChevronDown, Hash, Loader2, MessageSquareText, Plus, SendHorizonal } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ import { useChannelId } from "@/hooks/use-channel-id";
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace-by-id";
 import { useGetChannels } from "@/features/channels/api/use-get-channels";
 import { useCreateChannel } from "@/features/channels/api/use-create-channel";
+import { Hint } from "@/components/hint";
 import { WorkspaceHeader } from "./workspace-header";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +30,9 @@ export const ChannelSidebar = () => {
   const router = useRouter();
   const workspaceId = useWorkspaceId();
   const channelId = useChannelId();
+
+  const threadsHref = `/workspace/${workspaceId}/threads`;
+  const draftsHref = `/workspace/${workspaceId}/drafts`;
 
   const { data: workspace } = useGetWorkspace({
     id: workspaceId,
@@ -39,6 +44,7 @@ export const ChannelSidebar = () => {
   const { mutate: createChannel, isPending: isCreating } = useCreateChannel();
   const [createOpen, setCreateOpen] = useState(false);
   const [newChannelName, setNewChannelName] = useState("");
+  const [showChannels, toggleChannels] = useToggle(true);
 
   const handleCreateChannel = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,23 +74,60 @@ export const ChannelSidebar = () => {
       <WorkspaceHeader />
 
       <div className="flex min-h-0 flex-1 flex-col px-2 py-3">
-        <div className="mb-1 flex items-center justify-between px-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-white/60">
-            Channels
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-6 text-white/70 hover:bg-white/10 hover:text-white"
-            onClick={() => setCreateOpen(true)}
-            aria-label="Create channel"
+        <nav className="mb-3 space-y-0.5">
+          <Link
+            href={threadsHref}
+            className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] text-white/90 transition-colors hover:bg-white/10"
           >
-            <Plus className="size-4" />
-          </Button>
+            <MessageSquareText className="size-4 shrink-0 text-white/60" />
+            <span className="truncate">Threads</span>
+          </Link>
+          <Link
+            href={draftsHref}
+            className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] text-white/90 transition-colors hover:bg-white/10"
+          >
+            <SendHorizonal className="size-4 shrink-0 text-white/60" />
+            <span className="truncate">Drafts and sent</span>
+          </Link>
+        </nav>
+
+        <div className="mb-1 flex items-center justify-between px-1">
+          <div className="flex min-w-0 items-center">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-6 shrink-0 text-white/70 hover:bg-white/10 hover:text-white"
+              onClick={toggleChannels}
+              aria-expanded={showChannels}
+              aria-label={showChannels ? "Hide channels" : "Show channels"}
+            >
+              <ChevronDown
+                className={cn(
+                  "size-4 transition-transform",
+                  !showChannels && "-rotate-90"
+                )}
+              />
+            </Button>
+            <span className="text-xs font-medium uppercase tracking-wide text-white/60">
+              Channels
+            </span>
+          </div>
+          <Hint description="Create a new channel" side="top">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-6 text-white/70 hover:bg-white/10 hover:text-white"
+              onClick={() => setCreateOpen(true)}
+              aria-label="Create channel"
+            >
+              <Plus className="size-4" />
+            </Button>
+          </Hint>
         </div>
 
-        <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
+        <nav className={cn("min-h-0 flex-1 space-y-0.5 overflow-y-auto", !showChannels && "hidden")}>
           {channelsLoading ? (
             <div className="flex justify-center py-6">
               <Loader2 className="size-5 animate-spin text-white/50" />
