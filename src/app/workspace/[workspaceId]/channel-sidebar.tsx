@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Hash, ListFilter, Loader2, Plus, SquarePen } from "lucide-react";
+import { Hash, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,7 @@ import { useChannelId } from "@/hooks/use-channel-id";
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace-by-id";
 import { useGetChannels } from "@/features/channels/api/use-get-channels";
 import { useCreateChannel } from "@/features/channels/api/use-create-channel";
-import { WorkspaceSwitcher } from "./workspace-switcher";
-import { Hint } from "@/components/hint";
+import { WorkspaceHeader } from "./workspace-header";
 import { cn } from "@/lib/utils";
 
 export const ChannelSidebar = () => {
@@ -66,27 +65,7 @@ export const ChannelSidebar = () => {
 
   return (
     <aside className="flex h-full w-full min-w-0 flex-col bg-[#3F1543] text-white border-r border-black/20">
-      <header className="flex h-[49px] w-full shrink-0 items-center gap-1.5 border-b border-white/10 px-3">
-        <div className="min-w-0 flex-1">
-          <WorkspaceSwitcher variant="header" />
-        </div>
-        <Hint description="Filter conversations">
-          <button
-            type="button"
-            className="flex size-7 shrink-0 items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white"
-          >
-            <ListFilter className="size-4" />
-          </button>
-        </Hint>
-        <Hint description="New message">
-          <button
-            type="button"
-            className="flex size-7 shrink-0 items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white"
-          >
-            <SquarePen className="size-4" />
-          </button>
-        </Hint>
-      </header>
+      <WorkspaceHeader />
 
       <div className="flex min-h-0 flex-1 flex-col px-2 py-3">
         <div className="mb-1 flex items-center justify-between px-2">
