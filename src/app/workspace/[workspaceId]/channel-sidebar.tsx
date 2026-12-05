@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Hash, Loader2, Plus } from "lucide-react";
+import { Hash, ListFilter, Loader2, Plus, SquarePen } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -20,8 +20,9 @@ import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { useChannelId } from "@/hooks/use-channel-id";
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace-by-id";
 import { useGetChannels } from "@/features/channels/api/use-get-channels";
-import { useGetChannel } from "@/features/channels/api/use-get-channel";
 import { useCreateChannel } from "@/features/channels/api/use-create-channel";
+import { WorkspaceSwitcher } from "./workspace-switcher";
+import { Hint } from "@/components/hint";
 import { cn } from "@/lib/utils";
 
 export const ChannelSidebar = () => {
@@ -29,24 +30,16 @@ export const ChannelSidebar = () => {
   const workspaceId = useWorkspaceId();
   const channelId = useChannelId();
 
-  const { data: workspace, isLoading: workspaceLoading } = useGetWorkspace({
+  const { data: workspace } = useGetWorkspace({
     id: workspaceId,
   });
   const { data: channels, isLoading: channelsLoading } = useGetChannels({
     workspaceId,
   });
-  const { data: activeChannel, isLoading: activeChannelLoading } =
-    useGetChannel({ channelId });
 
   const { mutate: createChannel, isPending: isCreating } = useCreateChannel();
   const [createOpen, setCreateOpen] = useState(false);
   const [newChannelName, setNewChannelName] = useState("");
-
-  const headerLoading =
-    workspaceLoading || (channelId !== undefined && activeChannelLoading);
-  const headerTitle = activeChannel
-    ? activeChannel.name
-    : workspace?.name ?? "Channels";
 
   const handleCreateChannel = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,17 +66,26 @@ export const ChannelSidebar = () => {
 
   return (
     <aside className="flex h-full w-full min-w-0 flex-col bg-[#3F1543] text-white border-r border-black/20">
-      <header className="flex h-[49px] shrink-0 items-center border-b border-white/10 px-4">
-        {headerLoading ? (
-          <Loader2 className="size-4 animate-spin text-white/70" />
-        ) : (
-          <h2 className="truncate text-[15px] font-semibold leading-tight">
-            {activeChannel && (
-              <span className="text-white/70 font-normal mr-0.5">#</span>
-            )}
-            {headerTitle}
-          </h2>
-        )}
+      <header className="flex h-[49px] w-full shrink-0 items-center gap-1.5 border-b border-white/10 px-3">
+        <div className="min-w-0 flex-1">
+          <WorkspaceSwitcher variant="header" />
+        </div>
+        <Hint description="Filter conversations">
+          <button
+            type="button"
+            className="flex size-7 shrink-0 items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white"
+          >
+            <ListFilter className="size-4" />
+          </button>
+        </Hint>
+        <Hint description="New message">
+          <button
+            type="button"
+            className="flex size-7 shrink-0 items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white"
+          >
+            <SquarePen className="size-4" />
+          </button>
+        </Hint>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col px-2 py-3">

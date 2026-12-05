@@ -5,6 +5,7 @@ import { Toolbar } from "./toolbar";
 import { ChannelSidebar } from "./channel-sidebar";
 import { SearchModal } from "@/features/workspaces/components/search-modal";
 import { WorkspaceInfoModal } from "@/features/workspaces/components/workspace-info-modal";
+import { PreferencesModal } from "@/features/workspaces/components/preferences-modal";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -43,6 +44,7 @@ const WorkspaceIdLayout = ({ children }: WorkspaceIdLayoutProps) => {
       </div>
       <SearchModal />
       <WorkspaceInfoModal />
+      <PreferencesModal />
     </div>
   );
 };

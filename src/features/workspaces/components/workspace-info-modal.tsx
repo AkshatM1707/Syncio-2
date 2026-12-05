@@ -47,7 +47,7 @@ export const WorkspaceInfoModal = () => {
             {isLoading ? "Loading workspace..." : workspace?.name ?? "Workspace"}
           </DialogTitle>
           <DialogDescription>
-            Workspace details and invite information.
+            Share this join code to add a new member.
           </DialogDescription>
         </DialogHeader>
 
