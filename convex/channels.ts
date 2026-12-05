@@ -81,7 +81,10 @@ export const create = mutation({
     name: v.string(),
   },
   handler: async (ctx, args) => {
-    await getMemberOrThrow(ctx, args.workspaceId);
+    const member = await getMemberOrThrow(ctx, args.workspaceId);
+    if (member.role !== "admin") {
+      throw new Error("Only admins can create channels");
+    }
 
     const name = normalizeChannelName(args.name);
     if (name.length < 1) {

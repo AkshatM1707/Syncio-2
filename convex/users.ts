@@ -15,6 +15,7 @@ export const upsertFromClerk = internalMutation({
     const userAttributes = {
       name: `${data.first_name} ${data.last_name}`,
       externalId: data.id,
+      imageUrl: data.image_url,
     };
 
     const user = await userByExternalId(ctx, data.id);

@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToggle } from "react-use";
+import { useUser } from "@clerk/nextjs";
 import { ChevronDown, Hash, Loader2, MessageSquareText, Plus, SendHorizonal } from "lucide-react";
 import { toast } from "sonner";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,6 +24,9 @@ import { useChannelId } from "@/hooks/use-channel-id";
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace-by-id";
 import { useGetChannels } from "@/features/channels/api/use-get-channels";
 import { useCreateChannel } from "@/features/channels/api/use-create-channel";
+import { useGetMembers } from "@/features/members/api/use-get-members";
+import { useCurrentMember } from "@/features/members/api/use-current-member";
+import { useWorkspaceInfoModal } from "@/features/workspaces/store/use-workspace-info-modal";
 import { Hint } from "@/components/hint";
 import { WorkspaceHeader } from "./workspace-header";
 import { cn } from "@/lib/utils";
@@ -30,6 +35,7 @@ export const ChannelSidebar = () => {
   const router = useRouter();
   const workspaceId = useWorkspaceId();
   const channelId = useChannelId();
+  const { user } = useUser();
 
   const threadsHref = `/workspace/${workspaceId}/threads`;
   const draftsHref = `/workspace/${workspaceId}/drafts`;
@@ -40,11 +46,22 @@ export const ChannelSidebar = () => {
   const { data: channels, isLoading: channelsLoading } = useGetChannels({
     workspaceId,
   });
+  const { data: members, isLoading: membersLoading } = useGetMembers({
+    workspaceId,
+  });
+  const { data: currentMember } = useCurrentMember({ workspaceId });
 
   const { mutate: createChannel, isPending: isCreating } = useCreateChannel();
+  const [, setInviteOpen] = useWorkspaceInfoModal();
   const [createOpen, setCreateOpen] = useState(false);
   const [newChannelName, setNewChannelName] = useState("");
   const [showChannels, toggleChannels] = useToggle(true);
+  const [showMembers, toggleMembers] = useToggle(true);
+
+  const sortedMembers = [...(members ?? [])].sort((a, b) =>
+    a.user.name.localeCompare(b.user.name)
+  );
+  const isAdmin = currentMember?.role === "admin";
 
   const handleCreateChannel = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,56 +130,140 @@ export const ChannelSidebar = () => {
               Channels
             </span>
           </div>
-          <Hint description="Create a new channel" side="top">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-6 text-white/70 hover:bg-white/10 hover:text-white"
-              onClick={() => setCreateOpen(true)}
-              aria-label="Create channel"
-            >
-              <Plus className="size-4" />
-            </Button>
-          </Hint>
+          {isAdmin && (
+            <Hint description="Create a new channel" side="top">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-6 text-white/70 hover:bg-white/10 hover:text-white"
+                onClick={() => setCreateOpen(true)}
+                aria-label="Create channel"
+              >
+                <Plus className="size-4" />
+              </Button>
+            </Hint>
+          )}
         </div>
 
-        <nav className={cn("min-h-0 flex-1 space-y-0.5 overflow-y-auto", !showChannels && "hidden")}>
-          {channelsLoading ? (
-            <div className="flex justify-center py-6">
-              <Loader2 className="size-5 animate-spin text-white/50" />
-            </div>
-          ) : channels?.length ? (
-            channels.map((channel) => {
-              const isActive = channelId === channel._id;
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
+          <nav className={cn("space-y-0.5", !showChannels && "hidden")}>
+            {channelsLoading ? (
+              <div className="flex justify-center py-6">
+                <Loader2 className="size-5 animate-spin text-white/50" />
+              </div>
+            ) : channels?.length ? (
+              channels.map((channel) => {
+                const isActive = channelId === channel._id;
 
-              return (
-                <Link
-                  key={channel._id}
-                  href={`/workspace/${workspaceId}/channel/${channel._id}`}
-                  className={cn(
-                    "flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] transition-colors",
-                    isActive
-                      ? "bg-[#1164A3] text-white font-medium"
-                      : "text-white/90 hover:bg-white/10"
-                  )}
-                >
-                  <Hash
+                return (
+                  <Link
+                    key={channel._id}
+                    href={`/workspace/${workspaceId}/channel/${channel._id}`}
                     className={cn(
-                      "size-4 shrink-0",
-                      isActive ? "text-white" : "text-white/60"
+                      "flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] transition-colors",
+                      isActive
+                        ? "bg-[#1164A3] text-white font-medium"
+                        : "text-white/90 hover:bg-white/10"
+                    )}
+                  >
+                    <Hash
+                      className={cn(
+                        "size-4 shrink-0",
+                        isActive ? "text-white" : "text-white/60"
+                      )}
+                    />
+                    <span className="truncate">{channel.name}</span>
+                  </Link>
+                );
+              })
+            ) : (
+              <p className="px-2 py-4 text-center text-xs text-white/50">
+                No channels yet. Create one to get started.
+              </p>
+            )}
+          </nav>
+
+          <div>
+            <div className="mb-1 flex items-center justify-between px-1">
+              <div className="flex min-w-0 items-center">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-6 shrink-0 text-white/70 hover:bg-white/10 hover:text-white"
+                  onClick={toggleMembers}
+                  aria-expanded={showMembers}
+                  aria-label={
+                    showMembers ? "Hide direct messages" : "Show direct messages"
+                  }
+                >
+                  <ChevronDown
+                    className={cn(
+                      "size-4 transition-transform",
+                      !showMembers && "-rotate-90"
                     )}
                   />
-                  <span className="truncate">{channel.name}</span>
-                </Link>
-              );
-            })
-          ) : (
-            <p className="px-2 py-4 text-center text-xs text-white/50">
-              No channels yet. Create one to get started.
-            </p>
-          )}
-        </nav>
+                </Button>
+                <span className="text-xs font-medium uppercase tracking-wide text-white/60">
+                  Direct Messages
+                </span>
+              </div>
+              <Hint description="Add a member" side="top">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-6 text-white/70 hover:bg-white/10 hover:text-white"
+                  onClick={() => setInviteOpen(true)}
+                  aria-label="Add a member"
+                >
+                  <Plus className="size-4" />
+                </Button>
+              </Hint>
+            </div>
+
+            <nav className={cn("space-y-0.5", !showMembers && "hidden")}>
+              {membersLoading ? (
+                <div className="flex justify-center py-6">
+                  <Loader2 className="size-5 animate-spin text-white/50" />
+                </div>
+              ) : sortedMembers.length ? (
+                sortedMembers.map((member) => {
+                  const name = member.user.name?.trim() || "Member";
+                  const isYou =
+                    currentMember?._id === member._id ||
+                    member.user.externalId === user?.id;
+                  const imageUrl = isYou
+                    ? user?.imageUrl ?? member.user.imageUrl
+                    : member.user.imageUrl;
+
+                  return (
+                    <div
+                      key={member._id}
+                      className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] text-white/90"
+                    >
+                      <Avatar className="size-5 shrink-0">
+                        <AvatarImage src={imageUrl} alt={name} />
+                        <AvatarFallback className="bg-sky-500 text-[10px] font-medium text-white">
+                          {name.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="truncate">
+                        {name}
+                        {isYou ? " (you)" : ""}
+                      </span>
+                    </div>
+                  );
+                })
+              ) : (
+                <p className="px-2 py-4 text-center text-xs text-white/50">
+                  No members yet.
+                </p>
+              )}
+            </nav>
+          </div>
+        </div>
       </div>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
