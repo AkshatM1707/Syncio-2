@@ -26,7 +26,7 @@ import { useGetChannels } from "@/features/channels/api/use-get-channels";
 import { useCreateChannel } from "@/features/channels/api/use-create-channel";
 import { useGetMembers } from "@/features/members/api/use-get-members";
 import { useCurrentMember } from "@/features/members/api/use-current-member";
-import { useWorkspaceInfoModal } from "@/features/workspaces/store/use-workspace-info-modal";
+import { useInviteModal } from "@/features/workspaces/store/use-invite-modal";
 import { Hint } from "@/components/hint";
 import { WorkspaceHeader } from "./workspace-header";
 import { cn } from "@/lib/utils";
@@ -52,7 +52,7 @@ export const ChannelSidebar = () => {
   const { data: currentMember } = useCurrentMember({ workspaceId });
 
   const { mutate: createChannel, isPending: isCreating } = useCreateChannel();
-  const [, setInviteOpen] = useWorkspaceInfoModal();
+  const [, setInviteOpen] = useInviteModal();
   const [createOpen, setCreateOpen] = useState(false);
   const [newChannelName, setNewChannelName] = useState("");
   const [showChannels, toggleChannels] = useToggle(true);

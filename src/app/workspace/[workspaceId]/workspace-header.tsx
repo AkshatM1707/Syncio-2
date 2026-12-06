@@ -14,12 +14,13 @@ import { Hint } from "@/components/hint";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace-by-id";
 import { useCurrentMember } from "@/features/members/api/use-current-member";
-import { useWorkspaceInfoModal } from "@/features/workspaces/store/use-workspace-info-modal";
+import { InviteModal } from "@/features/workspaces/components/invite-modal";
+import { useInviteModal } from "@/features/workspaces/store/use-invite-modal";
 import { PreferencesModal } from "./preferences-modal";
 
 export const WorkspaceHeader = () => {
   const workspaceId = useWorkspaceId();
-  const [, setInviteOpen] = useWorkspaceInfoModal();
+  const [inviteOpen, setInviteOpen] = useInviteModal();
   const [preferencesOpen, setPreferencesOpen] = useState(false);
 
   const { data: workspace, isLoading: workspaceLoading } = useGetWorkspace({
@@ -38,6 +39,7 @@ export const WorkspaceHeader = () => {
 
   return (
     <>
+      <InviteModal open={inviteOpen} setOpen={setInviteOpen} />
       <PreferencesModal
         open={preferencesOpen}
         setOpen={setPreferencesOpen}
