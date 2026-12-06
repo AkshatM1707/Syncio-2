@@ -36,6 +36,7 @@
     "react-resizable-panels": "^4.12.2",
     "react-toastify": "^11.0.5",
     "react-use": "^17.6.1",
+    "react-verification-input": "^4.2.2",
     "sonner": "^2.0.7",
     "svix": "^1.74.1",
     "tailwind-merge": "^3.3.1",

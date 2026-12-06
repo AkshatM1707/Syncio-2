@@ -163,6 +163,105 @@ export const update = mutation({
   },
 });
 
+export const getInfo = query({
+  args: {
+    workspaceId: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      return null;
+    }
+
+    const workspaceId = ctx.db.normalizeId("workspaces", args.workspaceId);
+    if (!workspaceId) {
+      return null;
+    }
+
+    const workspace = await ctx.db.get(workspaceId);
+    if (!workspace) {
+      return null;
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("byExternalId", (q) => q.eq("externalId", identity.subject))
+      .unique();
+
+    let isMember = false;
+    if (user) {
+      const member = await ctx.db
+        .query("members")
+        .withIndex("by_workspace_id_user_id", (q) =>
+          q.eq("workspaceId", workspace._id).eq("userId", user._id)
+        )
+        .unique();
+      isMember = !!member;
+    }
+
+    return {
+      name: workspace.name,
+      isMember,
+    };
+  },
+});
+
+export const join = mutation({
+  args: {
+    workspaceId: v.string(),
+    joinCode: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Unauthenticated");
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("byExternalId", (q) => q.eq("externalId", identity.subject))
+      .unique();
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const workspaceId = ctx.db.normalizeId("workspaces", args.workspaceId);
+    if (!workspaceId) {
+      throw new Error("Workspace not found");
+    }
+
+    const workspace = await ctx.db.get(workspaceId);
+    if (!workspace) {
+      throw new Error("Workspace not found");
+    }
+
+    const joinCode = args.joinCode.trim().toLowerCase();
+    if (workspace.joinCode !== joinCode) {
+      throw new Error("Invalid join code");
+    }
+
+    const existingMember = await ctx.db
+      .query("members")
+      .withIndex("by_workspace_id_user_id", (q) =>
+        q.eq("workspaceId", workspace._id).eq("userId", user._id)
+      )
+      .unique();
+
+    if (existingMember) {
+      return workspace._id;
+    }
+
+    await ctx.db.insert("members", {
+      userId: user._id,
+      workspaceId: workspace._id,
+      role: "member",
+    });
+
+    return workspace._id;
+  },
+});
+
 export const newJoinCode = mutation({
   args: {
     id: v.id("workspaces"),

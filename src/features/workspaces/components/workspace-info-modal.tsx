@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace-by-id";
+import { getJoinLink } from "@/features/workspaces/lib/join-link";
 import { useWorkspaceInfoModal } from "@/features/workspaces/store/use-workspace-info-modal";
 
 export const WorkspaceInfoModal = () => {
@@ -27,8 +28,8 @@ export const WorkspaceInfoModal = () => {
     if (!workspace?.joinCode) return;
 
     try {
-      await navigator.clipboard.writeText(workspace.joinCode);
-      toast.success("Join code copied");
+      await navigator.clipboard.writeText(getJoinLink(workspaceId));
+      toast.success("Invite link copied");
     } catch {
       toast.error("Failed to copy join code");
     }

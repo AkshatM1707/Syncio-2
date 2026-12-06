@@ -14,6 +14,7 @@ import {
 import { useCurrentMember } from "@/features/members/api/use-current-member";
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace-by-id";
 import { useNewJoinCode } from "@/features/workspaces/api/use-new-join-code";
+import { getJoinLink } from "@/features/workspaces/lib/join-link";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 
@@ -59,11 +60,11 @@ export const InviteModal = ({ open, setOpen }: InviteModalProps) => {
   };
 
   const handleCopyJoinCode = async () => {
-    if (!joinCode) return;
+    if (!workspaceId || !joinCode) return;
 
     try {
-      await navigator.clipboard.writeText(joinCode);
-      toast.success("Join code copied");
+      await navigator.clipboard.writeText(getJoinLink(workspaceId));
+      toast.success("Invite link copied");
     } catch {
       toast.error("Failed to copy join code");
     }
