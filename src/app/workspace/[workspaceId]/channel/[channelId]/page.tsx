@@ -5,6 +5,8 @@ import { Loader2 } from "lucide-react";
 import { useChannelId } from "@/hooks/use-channel-id";
 import { useGetChannel } from "@/features/channels/api/use-get-channel";
 
+import { ChannelHeader } from "./header";
+
 const ChannelPage = () => {
   const channelId = useChannelId();
   const { data: channel, isLoading } = useGetChannel({ channelId });
@@ -27,6 +29,7 @@ const ChannelPage = () => {
 
   return (
     <div className="flex h-full flex-col">
+      <ChannelHeader name={channel.name} />
       <div className="flex-1 p-6">
         <p className="text-sm text-muted-foreground">
           Messages in <span className="font-medium text-foreground">#{channel.name}</span>{" "}

@@ -109,3 +109,82 @@ export const create = mutation({
     });
   },
 });
+
+export const update = mutation({
+  args: {
+    id: v.id("channels"),
+    name: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const channel = await ctx.db.get(args.id);
+    if (!channel) {
+      throw new Error("Channel not found");
+    }
+
+    const member = await getMemberOrThrow(ctx, channel.workspaceId);
+    if (member.role !== "admin") {
+      throw new Error("Only admins can rename channels");
+    }
+
+    const name = normalizeChannelName(args.name);
+    if (name.length < 1) {
+      throw new Error("Channel name is required");
+    }
+
+    const existing = await ctx.db
+      .query("channels")
+      .withIndex("by_workspace_id", (q) =>
+        q.eq("workspaceId", channel.workspaceId)
+      )
+      .collect();
+
+    const duplicate = existing.find(
+      (item) =>
+        item._id !== args.id && item.name.toLowerCase() === name.toLowerCase()
+    );
+    if (duplicate) {
+      throw new Error("A channel with this name already exists");
+    }
+
+    await ctx.db.patch(args.id, { name });
+    return args.id;
+  },
+});
+
+export const remove = mutation({
+  args: {
+    id: v.id("channels"),
+  },
+  handler: async (ctx, args) => {
+    const channel = await ctx.db.get(args.id);
+    if (!channel) {
+      throw new Error("Channel not found");
+    }
+
+    const member = await getMemberOrThrow(ctx, channel.workspaceId);
+    if (member.role !== "admin") {
+      throw new Error("Only admins can delete channels");
+    }
+
+    const messages = await ctx.db
+      .query("messages")
+      .withIndex("by_channel_id", (q) => q.eq("channelId", args.id))
+      .collect();
+
+    for (const message of messages) {
+      const reactions = await ctx.db
+        .query("reactions")
+        .withIndex("by_message_id", (q) => q.eq("messageId", message._id))
+        .collect();
+
+      for (const reaction of reactions) {
+        await ctx.db.delete(reaction._id);
+      }
+
+      await ctx.db.delete(message._id);
+    }
+
+    await ctx.db.delete(args.id);
+    return args.id;
+  },
+});
