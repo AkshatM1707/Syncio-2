@@ -4,6 +4,7 @@ import { ClerkProvider, useAuth } from "@clerk/nextjs";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { AuthLoading, Authenticated, ConvexReactClient, Unauthenticated } from "convex/react";
 import { Loading } from "../components/auth/loading";
+import { SyncCurrentUser } from "@/features/auth/components/sync-current-user";
 interface ConvexClientProviderProps {
   children: React.ReactNode;
 }
@@ -20,6 +21,9 @@ export const ConvexClientProvider = ({
         <AuthLoading>
           <Loading />
         </AuthLoading>
+        <Authenticated>
+          <SyncCurrentUser />
+        </Authenticated>
         {children}
       </ConvexProviderWithClerk>
       </ClerkProvider>

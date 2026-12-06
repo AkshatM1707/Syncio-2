@@ -28,6 +28,7 @@ import { useGetMembers } from "@/features/members/api/use-get-members";
 import { useCurrentMember } from "@/features/members/api/use-current-member";
 import { useInviteModal } from "@/features/workspaces/store/use-invite-modal";
 import { Hint } from "@/components/hint";
+import { memberDisplayName } from "@/features/auth/lib/profile";
 import { WorkspaceHeader } from "./workspace-header";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +60,7 @@ export const ChannelSidebar = () => {
   const [showMembers, toggleMembers] = useToggle(true);
 
   const sortedMembers = [...(members ?? [])].sort((a, b) =>
-    a.user.name.localeCompare(b.user.name)
+    memberDisplayName(a.user.name).localeCompare(memberDisplayName(b.user.name))
   );
   const isAdmin = currentMember?.role === "admin";
 
@@ -230,12 +231,12 @@ export const ChannelSidebar = () => {
                 </div>
               ) : sortedMembers.length ? (
                 sortedMembers.map((member) => {
-                  const name = member.user.name?.trim() || "Member";
+                  const name = memberDisplayName(member.user.name);
                   const isYou =
                     currentMember?._id === member._id ||
                     member.user.externalId === user?.id;
                   const imageUrl = isYou
-                    ? user?.imageUrl ?? member.user.imageUrl
+                    ? user?.imageUrl || member.user.imageUrl
                     : member.user.imageUrl;
 
                   return (

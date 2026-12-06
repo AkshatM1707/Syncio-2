@@ -1,0 +1,33 @@
+"use client";
+
+import { useUser } from "@clerk/nextjs";
+import { useConvexAuth, useMutation } from "convex/react";
+import { useEffect, useRef } from "react";
+
+import { api } from "../../../../convex/_generated/api";
+import { displayNameFromClerkUser } from "../lib/profile";
+
+export function SyncCurrentUser() {
+  const { isAuthenticated } = useConvexAuth();
+  const { user, isLoaded } = useUser();
+  const syncCurrent = useMutation(api.users.syncCurrent);
+  const lastSynced = useRef("");
+
+  const name = user ? displayNameFromClerkUser(user) : "";
+  const imageUrl = user?.imageUrl;
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!isAuthenticated || !isLoaded || !userId) return;
+
+    const key = `${userId}|${name}|${imageUrl ?? ""}`;
+    if (lastSynced.current === key) return;
+    lastSynced.current = key;
+
+    void syncCurrent({ name, imageUrl }).catch(() => {
+      lastSynced.current = "";
+    });
+  }, [imageUrl, isAuthenticated, isLoaded, name, syncCurrent, userId]);
+
+  return null;
+}

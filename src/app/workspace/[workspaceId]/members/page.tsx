@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Loader2, MoreVertical, ShieldAlert, Trash, ShieldCheck } from "lucide-react";
+import { memberDisplayName } from "@/features/auth/lib/profile";
 import { useState } from "react";
 import {
   Dialog,
@@ -76,16 +77,16 @@ export default function MembersPage() {
             >
               <div className="flex items-center gap-3">
                 <Avatar className="size-10">
-                  <AvatarImage src={member.user?.imageUrl} />
+                  <AvatarImage src={member.user?.imageUrl} alt={memberDisplayName(member.user?.name)} />
                   <AvatarFallback className="bg-sky-500 text-white">
-                    {member.user?.name?.charAt(0).toUpperCase() ?? "M"}
+                    {memberDisplayName(member.user?.name).charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
                     <p className="font-semibold text-sm">
-                      {member.user?.name}
+                      {memberDisplayName(member.user?.name)}
                       {currentMember?._id === member._id && (
                         <span className="text-xs font-normal text-muted-foreground ml-2">
                           (You)
