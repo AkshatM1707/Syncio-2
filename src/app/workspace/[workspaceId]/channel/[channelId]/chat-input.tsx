@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
 
+import type { EditorValue } from "@/components/editor";
 import { useCreateMessage } from "@/features/messages/api/use-create-message";
 import { useChannelId } from "@/hooks/use-channel-id";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
@@ -10,7 +11,7 @@ import { useWorkspaceId } from "@/hooks/use-workspace-id";
 const Editor = dynamic(() => import("@/components/editor"), {
   ssr: false,
   loading: () => (
-    <div className="h-[118px] rounded-md border border-[#d6d6d6] bg-white" />
+    <div className="h-[136px] rounded-md border border-[#d6d6d6] bg-white" />
   ),
 });
 
@@ -23,7 +24,7 @@ export const ChatInput = ({ placeholder }: ChatInputProps) => {
   const channelId = useChannelId();
   const { mutate: createMessage, isPending } = useCreateMessage();
 
-  const handleSubmit = async ({ body }: { body: string }) => {
+  const handleSubmit = async ({ body }: EditorValue) => {
     if (!channelId) return;
 
     await createMessage(
@@ -41,6 +42,7 @@ export const ChatInput = ({ placeholder }: ChatInputProps) => {
     <footer className="shrink-0 px-5 pb-4">
       <Editor
         key={placeholder}
+        variant="create"
         placeholder={placeholder}
         disabled={isPending}
         onSubmit={handleSubmit}

@@ -32,7 +32,7 @@
   gap: 1px;
 }
 
-.chat-editor .ql-toolbar.ql-snow .ql-formats:first-child {
+.chat-editor .ql-toolbar.ql-snow .ql-formats:not(:last-child) {
   margin-right: 6px;
   padding-right: 8px;
   border-right: 1px solid #e2e2e2;
@@ -70,14 +70,17 @@
 .chat-editor .ql-snow .ql-toolbar button:hover,
 .chat-editor .ql-snow.ql-toolbar button:focus,
 .chat-editor .ql-snow .ql-toolbar button:focus,
-.chat-editor .ql-snow.ql-toolbar button.ql-active,
-.chat-editor .ql-snow .ql-toolbar button.ql-active,
 .chat-editor .ql-snow.ql-toolbar .ql-picker-label:hover,
 .chat-editor .ql-snow .ql-toolbar .ql-picker-label:hover,
 .chat-editor .ql-snow.ql-toolbar .ql-picker-label.ql-active,
 .chat-editor .ql-snow .ql-toolbar .ql-picker-label.ql-active {
   color: #1d1c1d;
   background: #e8e8e8;
+}
+
+.chat-editor .ql-snow.ql-toolbar button.ql-active,
+.chat-editor .ql-snow .ql-toolbar button.ql-active {
+  background: #d6e6f5;
 }
 
 .chat-editor .ql-snow.ql-toolbar button:hover .ql-stroke,
