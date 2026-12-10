@@ -232,14 +232,16 @@ const Editor = ({
               alt="Attached"
               className="size-16 rounded-md border border-[#e2e2e2] object-cover"
             />
-            <button
-              type="button"
-              onClick={clearImage}
-              aria-label="Remove image"
-              className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full border border-[#d6d6d6] bg-white text-[#1d1c1d] shadow-sm hover:bg-[#f8f8f8]"
-            >
-              <X className="size-3" />
-            </button>
+            <Hint description="Remove image" side="top">
+              <button
+                type="button"
+                onClick={clearImage}
+                aria-label="Remove image"
+                className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full border border-[#d6d6d6] bg-white text-[#1d1c1d] shadow-sm hover:bg-[#f8f8f8]"
+              >
+                <X className="size-3" />
+              </button>
+            </Hint>
           </div>
         </div>
       ) : null}
