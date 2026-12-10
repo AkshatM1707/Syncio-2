@@ -6,12 +6,25 @@
     description: string;
     side?: "top" | "right" | "bottom" | "left";
     align?: "start" | "center" | "end";
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
  }
 
- export const Hint = ({ children, description, side = "bottom", align = "center" }: HintProps) => {
+ export const Hint = ({
+    children,
+    description,
+    side = "bottom",
+    align = "center",
+    open,
+    onOpenChange,
+ }: HintProps) => {
     return (    
         <TooltipProvider>
-            <Tooltip delayDuration={100}>
+            <Tooltip
+                delayDuration={100}
+                {...(open === undefined ? {} : { open })}
+                {...(onOpenChange ? { onOpenChange } : {})}
+            >
                 <TooltipTrigger asChild>
                     {children}
                 </TooltipTrigger>

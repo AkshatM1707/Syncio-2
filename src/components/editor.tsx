@@ -6,6 +6,7 @@ import { MdSend } from "react-icons/md";
 import { PiTextAa } from "react-icons/pi";
 import Quill, { type Delta, type Op, type QuillOptions } from "quill";
 
+import { EmojiPopover } from "@/components/emoji-popover";
 import { Hint } from "@/components/hint";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,7 @@ const Editor = ({
   const defaultValueRef = useRef(defaultValue);
   const variantRef = useRef(variant);
   const imageRef = useRef<File | null>(null);
+  const selectionRef = useRef<{ index: number; length: number } | null>(null);
   const [toolbarVisible, setToolbarVisible] = useState(true);
   const [image, setImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -197,6 +199,20 @@ const Editor = ({
     quillRef.current?.focus();
   };
 
+  const handleEmojiSelect = (emoji: string) => {
+    const quill = quillRef.current;
+    if (!quill || disabled) return;
+
+    const range = selectionRef.current ?? quill.getSelection();
+    const index = range ? range.index : Math.max(quill.getLength() - 1, 0);
+    if (range && range.length > 0) {
+      quill.deleteText(index, range.length, "user");
+    }
+    quill.insertText(index, emoji, "user");
+    quill.setSelection(index + emoji.length, 0, "user");
+    quill.focus();
+  };
+
   return (
     <div className={cn("chat-editor", !toolbarVisible && "chat-editor--toolbar-hidden")}>
       <input
@@ -241,15 +257,19 @@ const Editor = ({
             <PiTextAa className="size-4" />
           </button>
         </Hint>
-        <Hint description="Add emoji" side="top">
+        <EmojiPopover onEmojiSelect={handleEmojiSelect}>
           <button
             type="button"
-            className="flex size-8 items-center justify-center rounded-md text-[#1d1c1d] hover:bg-[#e8e8e8]"
+            disabled={disabled}
+            className="flex size-8 items-center justify-center rounded-md text-[#1d1c1d] hover:bg-[#e8e8e8] disabled:pointer-events-none disabled:opacity-40"
             aria-label="Add emoji"
+            onMouseDown={() => {
+              selectionRef.current = quillRef.current?.getSelection() ?? null;
+            }}
           >
             <Smile className="size-4" />
           </button>
-        </Hint>
+        </EmojiPopover>
         {variant === "create" ? (
           <>
             <Hint description="Add image" side="top">
@@ -302,9 +322,11 @@ const Editor = ({
           </div>
         )}
       </div>
-      <p className="px-2.5 pb-2 text-right text-[11px] leading-4 text-[#8b8b8b]">
-        <kbd className="font-sans font-medium text-[#616061]">Shift + Enter</kbd> to add a new line
-      </p>
+      {!isEmpty ? (
+        <p className="px-2.5 pb-2 text-right text-[11px] leading-4 text-[#8b8b8b]">
+          <kbd className="font-sans font-medium text-[#616061]">Shift + Enter</kbd> to add a new line
+        </p>
+      ) : null}
     </div>
   );
 };
