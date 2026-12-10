@@ -6,6 +6,7 @@ import { Id } from "../../../../convex/_generated/dataModel";
 
 type RequestType = {
   body: string;
+  image?: Id<"_storage">;
   workspaceId: Id<"workspaces">;
   channelId: Id<"channels">;
 };

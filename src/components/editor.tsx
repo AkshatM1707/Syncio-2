@@ -106,12 +106,13 @@ const Editor = ({
 
     const submit = async () => {
       const text = quill.getText().replace(/\n$/, "").trim();
-      if (!text || submittingRef.current) return;
+      const currentImage = imageRef.current;
+      if ((!text && !currentImage) || submittingRef.current) return;
 
       const body = quill.root.innerHTML;
       submittingRef.current = true;
       try {
-        await onSubmitRef.current({ body, image: imageRef.current });
+        await onSubmitRef.current({ body, image: currentImage });
         if (variantRef.current === "create") {
           quill.setText("");
           setIsEmpty(true);
@@ -119,6 +120,8 @@ const Editor = ({
           if (imageElementRef.current) imageElementRef.current.value = "";
           quill.focus();
         }
+      } catch {
+        // The parent reports the error and the draft stays in the editor.
       } finally {
         submittingRef.current = false;
       }
@@ -175,7 +178,7 @@ const Editor = ({
     if (!quill || disabled || submittingRef.current) return;
 
     const text = quill.getText().replace(/\n$/, "").trim();
-    if (!text) return;
+    if (!text && !image) return;
 
     const body = quill.root.innerHTML;
     submittingRef.current = true;
@@ -188,6 +191,8 @@ const Editor = ({
         if (imageElementRef.current) imageElementRef.current.value = "";
         quill.focus();
       }
+    } catch {
+      // The parent reports the error and the draft stays in the editor.
     } finally {
       submittingRef.current = false;
     }
@@ -198,6 +203,8 @@ const Editor = ({
     if (imageElementRef.current) imageElementRef.current.value = "";
     quillRef.current?.focus();
   };
+
+  const canSend = !disabled && (!isEmpty || image !== null);
 
   const handleEmojiSelect = (emoji: string) => {
     const quill = quillRef.current;
@@ -277,7 +284,8 @@ const Editor = ({
             <Hint description="Add image" side="top">
               <button
                 type="button"
-                className="flex size-8 items-center justify-center rounded-md text-[#1d1c1d] hover:bg-[#e8e8e8]"
+                disabled={disabled}
+                className="flex size-8 items-center justify-center rounded-md text-[#1d1c1d] hover:bg-[#e8e8e8] disabled:pointer-events-none disabled:opacity-40"
                 aria-label="Add image"
                 onClick={() => imageElementRef.current?.click()}
               >
@@ -286,14 +294,11 @@ const Editor = ({
             </Hint>
             <Hint description="Send message" side="top">
               <span
-                className={cn(
-                  "ml-auto inline-flex",
-                  (disabled || isEmpty) && "cursor-not-allowed"
-                )}
+                className={cn("ml-auto inline-flex", !canSend && "cursor-not-allowed")}
               >
                 <button
                   type="button"
-                  disabled={disabled || isEmpty}
+                  disabled={!canSend}
                   onClick={handleSubmit}
                   aria-label="Send message"
                   className="flex size-8 items-center justify-center rounded-md text-[#1264a3] hover:bg-[#e8e8e8] disabled:pointer-events-none disabled:text-[#1d1c1d] disabled:opacity-40"

@@ -1,12 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import dynamic from "next/dynamic";
+import { useMutation } from "convex/react";
 import { toast } from "sonner";
 
 import type { EditorValue } from "@/components/editor";
 import { useCreateMessage } from "@/features/messages/api/use-create-message";
 import { useChannelId } from "@/hooks/use-channel-id";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
+import { api } from "../../../../../../convex/_generated/api";
+import { Id } from "../../../../../../convex/_generated/dataModel";
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 const Editor = dynamic(() => import("@/components/editor"), {
   ssr: false,
@@ -23,19 +29,48 @@ export const ChatInput = ({ placeholder }: ChatInputProps) => {
   const workspaceId = useWorkspaceId();
   const channelId = useChannelId();
   const { mutate: createMessage, isPending } = useCreateMessage();
+  const generateUploadUrl = useMutation(api.upload.generateUploadUrl);
+  const [isUploading, setIsUploading] = useState(false);
 
-  const handleSubmit = async ({ body }: EditorValue) => {
+  const uploadImage = async (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      throw new Error("Only images can be attached");
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      throw new Error("Image must be 10MB or smaller");
+    }
+
+    const postUrl = await generateUploadUrl();
+    const result = await fetch(postUrl, {
+      method: "POST",
+      headers: { "Content-Type": file.type },
+      body: file,
+    });
+    if (!result.ok) {
+      throw new Error("Failed to upload image");
+    }
+
+    const { storageId } = (await result.json()) as { storageId: Id<"_storage"> };
+    return storageId;
+  };
+
+  const handleSubmit = async ({ body, image }: EditorValue) => {
     if (!channelId) return;
 
-    await createMessage(
-      { body, workspaceId, channelId },
-      {
-        throwError: true,
-        onError(error) {
-          toast.error(error.message);
-        },
-      }
-    );
+    setIsUploading(true);
+    try {
+      const storageId = image ? await uploadImage(image) : undefined;
+      await createMessage(
+        { body, image: storageId, workspaceId, channelId },
+        { throwError: true }
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to send message";
+      toast.error(message);
+      throw error;
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (
@@ -44,7 +79,7 @@ export const ChatInput = ({ placeholder }: ChatInputProps) => {
         key={placeholder}
         variant="create"
         placeholder={placeholder}
-        disabled={isPending}
+        disabled={isPending || isUploading}
         onSubmit={handleSubmit}
       />
     </footer>

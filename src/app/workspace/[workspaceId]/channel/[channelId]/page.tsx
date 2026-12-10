@@ -7,6 +7,7 @@ import { useGetChannel } from "@/features/channels/api/use-get-channel";
 
 import { ChannelHeader } from "./header";
 import { ChatInput } from "./chat-input";
+import { MessageList } from "./message-list";
 
 const ChannelPage = () => {
   const channelId = useChannelId();
@@ -31,12 +32,7 @@ const ChannelPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ChannelHeader name={channel.name} />
-      <div className="min-h-0 flex-1 overflow-y-auto p-6">
-        <p className="text-sm text-muted-foreground">
-          Messages in <span className="font-medium text-foreground">#{channel.name}</span>{" "}
-          will appear here.
-        </p>
-      </div>
+      <MessageList channelId={channelId} channelName={channel.name} />
       <ChatInput placeholder={`Message #${channel.name}`} />
     </div>
   );
