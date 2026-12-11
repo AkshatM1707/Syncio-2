@@ -2,7 +2,7 @@ import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 
 import { Doc, Id } from "./_generated/dataModel";
-import { mutation, query, QueryCtx } from "./_generated/server";
+import { MutationCtx, mutation, query, QueryCtx } from "./_generated/server";
 import { getCurrentUser } from "./users";
 
 const EMPTY_BODIES = new Set(["", "<p></p>", "<p><br></p>"]);
@@ -58,6 +58,77 @@ const populateReactions = (ctx: QueryCtx, messageId: Id<"messages">) => {
     .collect();
 };
 
+const getGroupedReactions = async (ctx: QueryCtx, messageId: Id<"messages">) => {
+  const reactions = await populateReactions(ctx, messageId);
+  const grouped = new Map<
+    string,
+    { value: string; count: number; memberIds: Id<"members">[]; names: string[] }
+  >();
+
+  for (const reaction of reactions) {
+    const member = await populateMember(ctx, reaction.memberId);
+    const user = member ? await populateUser(ctx, member.userId) : null;
+    const name = user?.name ?? "Member";
+    const existing = grouped.get(reaction.value);
+
+    if (existing) {
+      existing.count += 1;
+      if (!existing.memberIds.includes(reaction.memberId)) {
+        existing.memberIds.push(reaction.memberId);
+        existing.names.push(name);
+      }
+    } else {
+      grouped.set(reaction.value, {
+        value: reaction.value,
+        count: 1,
+        memberIds: [reaction.memberId],
+        names: [name],
+      });
+    }
+  }
+
+  return Array.from(grouped.values());
+};
+
+const enrichMessage = async (ctx: QueryCtx, message: Doc<"messages">) => {
+  const authorMember = await populateMember(ctx, message.memberId);
+  const author = authorMember ? await populateUser(ctx, authorMember.userId) : null;
+  const image = message.image ? await ctx.storage.getUrl(message.image) : null;
+  const reactions = await getGroupedReactions(ctx, message._id);
+  const thread = await populateThread(ctx, message._id);
+
+  return {
+    _id: message._id,
+    _creationTime: message._creationTime,
+    body: message.body,
+    image,
+    memberId: message.memberId,
+    channelId: message.channelId,
+    parentMessageId: message.parentMessageId,
+    updatedAt: message.updatedAt,
+    user: {
+      name: author?.name ?? "Member",
+      imageUrl: author?.imageUrl,
+    },
+    reactions,
+    threadCount: thread.count,
+    threadImage: thread.image,
+    threadTimestamp: thread.timeStamp,
+    threadName: thread.name,
+  };
+};
+
+const removeReactions = async (ctx: MutationCtx, messageId: Id<"messages">) => {
+  const reactions = await ctx.db
+    .query("reactions")
+    .withIndex("by_message_id", (q) => q.eq("messageId", messageId))
+    .collect();
+
+  for (const reaction of reactions) {
+    await ctx.db.delete(reaction._id);
+  }
+};
+
 const populateUser = (ctx: QueryCtx, userId: Id<"users">) => {
   return ctx.db.get(userId);
 };
@@ -102,25 +173,53 @@ export const list = query({
 
     const results = [];
     for (const message of visible) {
-      const authorMember = await populateMember(ctx, message.memberId);
-      const author = authorMember
-        ? await populateUser(ctx, authorMember.userId)
-        : null;
-      const image = message.image
-        ? await ctx.storage.getUrl(message.image)
-        : null;
+      results.push(await enrichMessage(ctx, message));
+    }
 
-      results.push({
-        _id: message._id,
-        _creationTime: message._creationTime,
-        body: message.body,
-        image,
-        memberId: message.memberId,
-        user: {
-          name: author?.name ?? "Member",
-          imageUrl: author?.imageUrl,
-        },
-      });
+    return results;
+  },
+});
+
+export const getOne = query({
+  args: { id: v.id("messages") },
+  handler: async (ctx, args) => {
+    const user = await getCurrentUser(ctx);
+    if (!user) return null;
+
+    const message = await ctx.db.get(args.id);
+    if (!message) return null;
+
+    const member = await getMember(ctx, message.workspaceId, user._id);
+    if (!member) return null;
+
+    return enrichMessage(ctx, message);
+  },
+});
+
+export const listReplies = query({
+  args: { parentMessageId: v.id("messages") },
+  handler: async (ctx, args) => {
+    const user = await getCurrentUser(ctx);
+    if (!user) return [];
+
+    const parent = await ctx.db.get(args.parentMessageId);
+    if (!parent) return [];
+
+    const member = await getMember(ctx, parent.workspaceId, user._id);
+    if (!member) return [];
+
+    const replies = await ctx.db
+      .query("messages")
+      .withIndex("by_parent_message_id", (q) =>
+        q.eq("parentMessageId", args.parentMessageId)
+      )
+      .collect();
+
+    replies.sort((a, b) => a._creationTime - b._creationTime);
+
+    const results = [];
+    for (const reply of replies) {
+      results.push(await enrichMessage(ctx, reply));
     }
 
     return results;
@@ -188,6 +287,17 @@ export const remove = mutation({
       throw new Error("Unauthorized");
     }
 
+    const replies = await ctx.db
+      .query("messages")
+      .withIndex("by_parent_message_id", (q) => q.eq("parentMessageId", args.id))
+      .collect();
+
+    for (const reply of replies) {
+      await removeReactions(ctx, reply._id);
+      await ctx.db.delete(reply._id);
+    }
+
+    await removeReactions(ctx, args.id);
     await ctx.db.delete(args.id);
 
     return args.id;

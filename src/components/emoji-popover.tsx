@@ -42,6 +42,7 @@ interface EmojiPopoverProps {
   children: React.ReactNode;
   hint?: string;
   onEmojiSelect: (emoji: string) => void;
+  onOpenChange?: (open: boolean) => void;
 }
 
 const toOption = (id: string): EmojiOption | null => {
@@ -55,6 +56,7 @@ export const EmojiPopover = ({
   children,
   hint = "Add emoji",
   onEmojiSelect,
+  onOpenChange,
 }: EmojiPopoverProps) => {
   const [open, setOpen] = useState(false);
   const [tooltipOpen, setTooltipOpen] = useState(false);
@@ -100,6 +102,7 @@ export const EmojiPopover = ({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
+        onOpenChange?.(next);
         if (next) setTooltipOpen(false);
         if (!next) setQuery("");
       }}

@@ -23,9 +23,11 @@ export interface EditorProps {
   onCancel?: () => void;
   placeholder?: string;
   defaultValue?: Delta | Op[];
+  defaultHtml?: string;
   disabled?: boolean;
   innerRef?: MutableRefObject<Quill | null>;
   variant?: "create" | "update";
+  allowEmpty?: boolean;
 }
 
 const Editor = ({
@@ -33,9 +35,11 @@ const Editor = ({
   onCancel,
   placeholder = "Write a message...",
   defaultValue,
+  defaultHtml,
   disabled = false,
   innerRef,
   variant = "create",
+  allowEmpty = false,
 }: EditorProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const quillRef = useRef<Quill | null>(null);
@@ -45,6 +49,8 @@ const Editor = ({
   const submittingRef = useRef(false);
   const placeholderRef = useRef(placeholder);
   const defaultValueRef = useRef(defaultValue);
+  const defaultHtmlRef = useRef(defaultHtml);
+  const allowEmptyRef = useRef(allowEmpty);
   const variantRef = useRef(variant);
   const imageRef = useRef<File | null>(null);
   const selectionRef = useRef<{ index: number; length: number } | null>(null);
@@ -55,6 +61,8 @@ const Editor = ({
 
   placeholderRef.current = placeholder;
   defaultValueRef.current = defaultValue;
+  defaultHtmlRef.current = defaultHtml;
+  allowEmptyRef.current = allowEmpty;
   variantRef.current = variant;
   onSubmitRef.current = onSubmit;
   innerRefProp.current = innerRef;
@@ -97,8 +105,12 @@ const Editor = ({
       innerRefProp.current.current = quill;
     }
 
+    const html = defaultHtmlRef.current;
     const initialValue = defaultValueRef.current;
-    if (initialValue && (!Array.isArray(initialValue) || initialValue.length > 0)) {
+    if (html) {
+      quill.setContents(quill.clipboard.convert({ html }), "silent");
+      quill.setSelection(Math.max(quill.getLength() - 1, 0), 0, "silent");
+    } else if (initialValue && (!Array.isArray(initialValue) || initialValue.length > 0)) {
       quill.setContents(initialValue, "silent");
       quill.setSelection(Math.max(quill.getLength() - 1, 0), 0, "silent");
     }
@@ -107,7 +119,7 @@ const Editor = ({
     const submit = async () => {
       const text = quill.getText().replace(/\n$/, "").trim();
       const currentImage = imageRef.current;
-      if ((!text && !currentImage) || submittingRef.current) return;
+      if ((!text && !currentImage && !allowEmptyRef.current) || submittingRef.current) return;
 
       const body = quill.root.innerHTML;
       submittingRef.current = true;
@@ -178,7 +190,7 @@ const Editor = ({
     if (!quill || disabled || submittingRef.current) return;
 
     const text = quill.getText().replace(/\n$/, "").trim();
-    if (!text && !image) return;
+    if (!text && !image && !allowEmpty) return;
 
     const body = quill.root.innerHTML;
     submittingRef.current = true;
@@ -204,7 +216,7 @@ const Editor = ({
     quillRef.current?.focus();
   };
 
-  const canSend = !disabled && (!isEmpty || image !== null);
+  const canSend = !disabled && (!isEmpty || image !== null || allowEmpty);
 
   const handleEmojiSelect = (emoji: string) => {
     const quill = quillRef.current;
@@ -320,7 +332,7 @@ const Editor = ({
             </button>
             <button
               type="button"
-              disabled={disabled || isEmpty}
+              disabled={disabled || (isEmpty && !allowEmpty)}
               onClick={handleSubmit}
               className="rounded-md bg-[#1264a3] px-3 py-1 text-sm font-semibold text-white hover:bg-[#0b4c8c] disabled:cursor-not-allowed disabled:opacity-40"
             >

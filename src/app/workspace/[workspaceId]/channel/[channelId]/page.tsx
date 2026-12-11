@@ -1,17 +1,25 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 
 import { useChannelId } from "@/hooks/use-channel-id";
 import { useGetChannel } from "@/features/channels/api/use-get-channel";
+import { Id } from "../../../../../../convex/_generated/dataModel";
 
 import { ChannelHeader } from "./header";
 import { ChatInput } from "./chat-input";
 import { MessageList } from "./message-list";
+import { Thread } from "./thread";
 
 const ChannelPage = () => {
   const channelId = useChannelId();
   const { data: channel, isLoading } = useGetChannel({ channelId });
+  const [parentMessageId, setParentMessageId] = useState<Id<"messages"> | null>(null);
+
+  useEffect(() => {
+    setParentMessageId(null);
+  }, [channelId]);
 
   if (isLoading || !channelId) {
     return (
@@ -30,10 +38,23 @@ const ChannelPage = () => {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <ChannelHeader name={channel.name} />
-      <MessageList channelId={channelId} channelName={channel.name} />
-      <ChatInput placeholder={`Message #${channel.name}`} />
+    <div className="flex h-full min-h-0">
+      <div className="flex h-full min-w-0 flex-1 flex-col">
+        <ChannelHeader name={channel.name} />
+        <MessageList
+          channelId={channelId}
+          channelName={channel.name}
+          channelCreatedAt={channel._creationTime}
+          onOpenThread={setParentMessageId}
+        />
+        <ChatInput placeholder={`Message #${channel.name}`} />
+      </div>
+      {parentMessageId ? (
+        <Thread
+          messageId={parentMessageId}
+          onClose={() => setParentMessageId(null)}
+        />
+      ) : null}
     </div>
   );
 };
