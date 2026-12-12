@@ -151,32 +151,41 @@ const getMember = async (
 };
 
 export const list = query({
-  args: { channelId: v.id("channels") },
+  args: {
+    channelId: v.id("channels"),
+    paginationOpts: paginationOptsValidator,
+  },
   handler: async (ctx, args) => {
     const user = await getCurrentUser(ctx);
-    if (!user) return [];
+    const channel = user ? await ctx.db.get(args.channelId) : null;
+    const member =
+      user && channel ? await getMember(ctx, channel.workspaceId, user._id) : null;
 
-    const channel = await ctx.db.get(args.channelId);
-    if (!channel) return [];
-
-    const member = await getMember(ctx, channel.workspaceId, user._id);
-    if (!member) return [];
-
-    const messages = await ctx.db
-      .query("messages")
-      .withIndex("by_channel_id", (q) => q.eq("channelId", args.channelId))
-      .collect();
-
-    const visible = messages
-      .filter((message) => message.parentMessageId === undefined)
-      .sort((a, b) => a._creationTime - b._creationTime);
-
-    const results = [];
-    for (const message of visible) {
-      results.push(await enrichMessage(ctx, message));
+    if (!user || !channel || !member) {
+      return {
+        page: [],
+        isDone: true,
+        continueCursor: "",
+      };
     }
 
-    return results;
+    const result = await ctx.db
+      .query("messages")
+      .withIndex("by_channel_id_parent_message_id_conversation_id", (q) =>
+        q
+          .eq("channelId", args.channelId)
+          .eq("parentMessageId", undefined)
+          .eq("conversationId", undefined)
+      )
+      .order("desc")
+      .paginate(args.paginationOpts);
+
+    return {
+      ...result,
+      page: await Promise.all(
+        result.page.map((message) => enrichMessage(ctx, message))
+      ),
+    };
   },
 });
 

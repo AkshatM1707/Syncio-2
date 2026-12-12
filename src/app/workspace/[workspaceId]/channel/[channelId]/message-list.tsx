@@ -3,7 +3,10 @@
 import { useLayoutEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 
-import { useGetMessages } from "@/features/messages/api/use-get-messages";
+import {
+  MESSAGE_BATCH_SIZE,
+  useGetMessages,
+} from "@/features/messages/api/use-get-messages";
 import { useCurrentMember } from "@/features/members/api/use-current-member";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { Id } from "../../../../../../convex/_generated/dataModel";
@@ -80,28 +83,75 @@ export const MessageList = ({
   onOpenThread,
 }: MessageListProps) => {
   const workspaceId = useWorkspaceId();
-  const { data: messages, isLoading } = useGetMessages({ channelId });
+  const { results, status, loadMore } = useGetMessages({ channelId });
   const { data: currentMember } = useCurrentMember({ workspaceId });
   const containerRef = useRef<HTMLDivElement>(null);
   const stickToBottomRef = useRef(true);
-  const previousCountRef = useRef(0);
+  const channelIdRef = useRef(channelId);
+  const previousOldestIdRef = useRef<string | undefined>(undefined);
+  const previousNewestIdRef = useRef<string | undefined>(undefined);
+  const previousStatusRef = useRef(status);
+  const previousScrollHeightRef = useRef(0);
+
+  const items = [...results].reverse();
+  const reachedBeginning = status === "Exhausted";
 
   useLayoutEffect(() => {
+    if (channelIdRef.current !== channelId) {
+      channelIdRef.current = channelId;
+      stickToBottomRef.current = true;
+      previousOldestIdRef.current = undefined;
+      previousNewestIdRef.current = undefined;
+      previousScrollHeightRef.current = 0;
+    }
+
     const container = containerRef.current;
-    const count = messages?.length ?? 0;
     if (!container) return;
 
-    const grew = count > previousCountRef.current;
-    const latest = messages?.[count - 1];
+    const oldestId = results.at(-1)?._id;
+    const newest = results[0];
+    const oldestChanged =
+      previousOldestIdRef.current !== undefined &&
+      oldestId !== previousOldestIdRef.current;
+    const newestChanged =
+      previousNewestIdRef.current !== undefined &&
+      newest?._id !== previousNewestIdRef.current;
+    const reachedStart =
+      status === "Exhausted" && previousStatusRef.current !== "Exhausted";
     const sentByMe =
-      grew && currentMember !== undefined && latest?.memberId === currentMember?._id;
+      newestChanged &&
+      currentMember !== undefined &&
+      newest?.memberId === currentMember?._id;
+    const heightDelta = container.scrollHeight - previousScrollHeightRef.current;
 
-    if (stickToBottomRef.current || sentByMe || previousCountRef.current === 0) {
+    if (
+      !stickToBottomRef.current &&
+      previousNewestIdRef.current !== undefined &&
+      (oldestChanged || reachedStart)
+    ) {
+      container.scrollTop += heightDelta;
+    } else if (
+      stickToBottomRef.current ||
+      sentByMe ||
+      previousNewestIdRef.current === undefined
+    ) {
       container.scrollTop = container.scrollHeight;
     }
 
-    previousCountRef.current = count;
-  }, [messages, currentMember]);
+    previousOldestIdRef.current = oldestId;
+    previousNewestIdRef.current = newest?._id;
+    previousStatusRef.current = status;
+    previousScrollHeightRef.current = container.scrollHeight;
+
+    const fitsOnScreen = container.scrollHeight <= container.clientHeight + 8;
+    const nearTop = container.scrollTop < 80;
+    if (
+      status === "CanLoadMore" &&
+      (fitsOnScreen || (nearTop && !stickToBottomRef.current))
+    ) {
+      loadMore(MESSAGE_BATCH_SIZE);
+    }
+  }, [channelId, currentMember, loadMore, results, status]);
 
   const handleScroll = () => {
     const container = containerRef.current;
@@ -109,9 +159,13 @@ export const MessageList = ({
     const distanceFromBottom =
       container.scrollHeight - container.scrollTop - container.clientHeight;
     stickToBottomRef.current = distanceFromBottom < 80;
+
+    if (container.scrollTop < 80 && status === "CanLoadMore" && !stickToBottomRef.current) {
+      loadMore(MESSAGE_BATCH_SIZE);
+    }
   };
 
-  if (isLoading) {
+  if (status === "LoadingFirstPage") {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center">
         <Loader2 className="size-6 animate-spin text-muted-foreground" />
@@ -119,21 +173,26 @@ export const MessageList = ({
     );
   }
 
-  const items = messages ?? [];
-
   return (
     <div
       ref={containerRef}
       onScroll={handleScroll}
-      className="min-h-0 flex-1 overflow-y-auto px-5 py-4"
+      className="min-h-0 flex-1 overflow-y-auto overflow-anchor-none px-5 py-4"
     >
       {items.length === 0 ? (
         <div className="flex h-full items-end pb-2">
           <ChannelHero channelName={channelName} createdAt={channelCreatedAt} />
         </div>
       ) : (
-        <div className="flex flex-col">
-          <ChannelHero channelName={channelName} createdAt={channelCreatedAt} />
+        <div className="relative flex flex-col">
+          {status === "LoadingMore" ? (
+            <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : null}
+          {reachedBeginning ? (
+            <ChannelHero channelName={channelName} createdAt={channelCreatedAt} />
+          ) : null}
           {items.map((message, index) => {
             const previous = items[index - 1];
             const showDay =
