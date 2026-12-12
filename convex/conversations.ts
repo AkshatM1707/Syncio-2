@@ -7,12 +7,12 @@ import { getCurrentUser } from "./users";
 const getMember = async (
   ctx: QueryCtx,
   workspaceId: Id<"workspaces">,
-  userId: Id<"users">
+  userId: Id<"users">,
 ) => {
   return ctx.db
     .query("members")
     .withIndex("by_workspace_id_user_id", (q) =>
-      q.eq("workspaceId", workspaceId).eq("userId", userId)
+      q.eq("workspaceId", workspaceId).eq("userId", userId),
     )
     .unique();
 };
@@ -44,7 +44,7 @@ export const getOrCreate = mutation({
 
     const [memberOneId, memberTwoId] = canonicalMemberIds(
       currentMember._id,
-      otherMember._id
+      otherMember._id,
     );
 
     const existing = await ctx.db
@@ -53,7 +53,7 @@ export const getOrCreate = mutation({
         q
           .eq("workspaceId", args.workspaceId)
           .eq("memberOneId", memberOneId)
-          .eq("memberTwoId", memberTwoId)
+          .eq("memberTwoId", memberTwoId),
       )
       .unique();
 
@@ -68,7 +68,7 @@ export const getOrCreate = mutation({
           q
             .eq("workspaceId", args.workspaceId)
             .eq("memberOneId", memberTwoId)
-            .eq("memberTwoId", memberOneId)
+            .eq("memberTwoId", memberOneId),
         )
         .unique();
 

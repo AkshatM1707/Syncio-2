@@ -7,7 +7,8 @@ const JOIN_CODE_LENGTH = 6;
 function generateJoinCode(length = JOIN_CODE_LENGTH) {
   let code = "";
   for (let i = 0; i < length; i++) {
-    code += JOIN_CODE_ALPHABET[Math.floor(Math.random() * JOIN_CODE_ALPHABET.length)];
+    code +=
+      JOIN_CODE_ALPHABET[Math.floor(Math.random() * JOIN_CODE_ALPHABET.length)];
   }
   return code;
 }
@@ -110,7 +111,7 @@ export const getByID = query({
     const member = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", args.id).eq("userId", user._id)
+        q.eq("workspaceId", args.id).eq("userId", user._id),
       )
       .unique();
 
@@ -145,7 +146,7 @@ export const update = mutation({
     const member = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", args.id).eq("userId", user._id)
+        q.eq("workspaceId", args.id).eq("userId", user._id),
       )
       .unique();
 
@@ -193,7 +194,7 @@ export const getInfo = query({
       const member = await ctx.db
         .query("members")
         .withIndex("by_workspace_id_user_id", (q) =>
-          q.eq("workspaceId", workspace._id).eq("userId", user._id)
+          q.eq("workspaceId", workspace._id).eq("userId", user._id),
         )
         .unique();
       isMember = !!member;
@@ -244,7 +245,7 @@ export const join = mutation({
     const existingMember = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", workspace._id).eq("userId", user._id)
+        q.eq("workspaceId", workspace._id).eq("userId", user._id),
       )
       .unique();
 
@@ -284,7 +285,7 @@ export const newJoinCode = mutation({
     const member = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", args.id).eq("userId", user._id)
+        q.eq("workspaceId", args.id).eq("userId", user._id),
       )
       .unique();
 
@@ -325,7 +326,7 @@ export const remove = mutation({
     const member = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", args.id).eq("userId", user._id)
+        q.eq("workspaceId", args.id).eq("userId", user._id),
       )
       .unique();
 

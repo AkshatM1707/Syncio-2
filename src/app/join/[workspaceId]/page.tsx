@@ -55,7 +55,7 @@ const JoinPage = () => {
         onSettled() {
           joiningRef.current = false;
         },
-      }
+      },
     );
   };
 
@@ -104,12 +104,7 @@ const JoinPage = () => {
         </p>
 
         {workspace.isMember ? (
-          <Button
-            type="button"
-            size="lg"
-            className="mt-8"
-            onClick={handleOpen}
-          >
+          <Button type="button" size="lg" className="mt-8" onClick={handleOpen}>
             Open workspace
           </Button>
         ) : (

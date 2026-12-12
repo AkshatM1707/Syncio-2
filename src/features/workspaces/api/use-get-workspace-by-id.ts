@@ -12,7 +12,7 @@ export const useGetWorkspace = ({ id }: UseGetWorkspaceByIdProps) => {
   const { isAuthenticated } = useConvexAuth();
   const data = useQuery(
     api.workspaces.getByID,
-    isAuthenticated ? { id } : "skip"
+    isAuthenticated ? { id } : "skip",
   );
   const isLoading = data === undefined;
 

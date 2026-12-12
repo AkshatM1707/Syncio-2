@@ -28,8 +28,11 @@ export const Profile = ({ memberId, onClose }: ProfileProps) => {
   const workspaceId = useWorkspaceId();
   const { data: member, isLoading } = useGetMember({ id: memberId });
   const { data: currentMember } = useCurrentMember({ workspaceId });
-  const { data: members, isLoading: membersLoading } = useGetMembers({ workspaceId });
-  const { mutate: updateRole, isPending: isUpdatingRole } = useUpdateMemberRole();
+  const { data: members, isLoading: membersLoading } = useGetMembers({
+    workspaceId,
+  });
+  const { mutate: updateRole, isPending: isUpdatingRole } =
+    useUpdateMemberRole();
   const { mutate: removeMember, isPending: isRemoving } = useRemoveMember();
   const { mutate: leaveWorkspace, isPending: isLeaving } = useLeaveWorkspace();
 
@@ -40,7 +43,7 @@ export const Profile = ({ memberId, onClose }: ProfileProps) => {
   const canManage = isAdmin && !isSelf;
   const hasOtherAdmin = !!members?.some(
     (workspaceMember) =>
-      workspaceMember.role === "admin" && workspaceMember._id !== member?._id
+      workspaceMember.role === "admin" && workspaceMember._id !== member?._id,
   );
 
   const [RemoveDialog, confirmRemove] = useConfirm({
@@ -68,12 +71,14 @@ export const Profile = ({ memberId, onClose }: ProfileProps) => {
       { id: member._id, role },
       {
         onSuccess() {
-          toast.success(role === "admin" ? "Promoted to admin" : "Changed to member");
+          toast.success(
+            role === "admin" ? "Promoted to admin" : "Changed to member",
+          );
         },
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -92,7 +97,7 @@ export const Profile = ({ memberId, onClose }: ProfileProps) => {
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -110,7 +115,7 @@ export const Profile = ({ memberId, onClose }: ProfileProps) => {
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -156,11 +161,15 @@ export const Profile = ({ memberId, onClose }: ProfileProps) => {
               <h3 className="mt-4 text-[22px] leading-7 font-bold text-[#1d1c1d]">
                 {name}
                 {isSelf ? (
-                  <span className="ml-2 text-sm font-normal text-[#616061]">(you)</span>
+                  <span className="ml-2 text-sm font-normal text-[#616061]">
+                    (you)
+                  </span>
                 ) : null}
               </h3>
               <div className="my-4 h-px bg-[#e8e8e8]" />
-              <h4 className="text-[15px] font-bold text-[#1d1c1d]">Contact information</h4>
+              <h4 className="text-[15px] font-bold text-[#1d1c1d]">
+                Contact information
+              </h4>
               <div className="mt-4 flex items-start gap-3">
                 <Mail className="mt-0.5 size-4 shrink-0 text-[#616061]" />
                 <div className="min-w-0">
@@ -200,7 +209,9 @@ export const Profile = ({ memberId, onClose }: ProfileProps) => {
                     <option value="admin">Admin</option>
                   </select>
                 ) : (
-                  <p className="mt-1 text-[15px] text-[#1d1c1d] capitalize">{member.role}</p>
+                  <p className="mt-1 text-[15px] text-[#1d1c1d] capitalize">
+                    {member.role}
+                  </p>
                 )}
               </div>
 
@@ -218,7 +229,9 @@ export const Profile = ({ memberId, onClose }: ProfileProps) => {
                   ) : (
                     <Trash className="size-4" />
                   )}
-                  <span className="text-sm font-semibold">Remove from workspace</span>
+                  <span className="text-sm font-semibold">
+                    Remove from workspace
+                  </span>
                 </button>
               ) : null}
 

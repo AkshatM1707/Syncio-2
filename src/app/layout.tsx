@@ -35,7 +35,7 @@ export default function RootLayout({
           <ConvexClientProvider>
             {children}
             <Toaster />
-            <Modals/>
+            <Modals />
           </ConvexClientProvider>
         </body>
       </html>

@@ -83,7 +83,12 @@ function formatTime(timestamp: number) {
 }
 
 function hasBody(body: string) {
-  return body.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim().length > 0;
+  return (
+    body
+      .replace(/<[^>]*>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .trim().length > 0
+  );
 }
 
 export const Message = ({
@@ -118,7 +123,7 @@ export const Message = ({
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -135,7 +140,7 @@ export const Message = ({
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -150,7 +155,7 @@ export const Message = ({
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -161,7 +166,7 @@ export const Message = ({
         className={cn(
           "group relative flex gap-2 rounded-md px-2 hover:bg-[#f8f8f8]",
           compact ? "py-0.5" : "mt-2 py-1",
-          toolbarPinned && "bg-[#f8f8f8]"
+          toolbarPinned && "bg-[#f8f8f8]",
         )}
       >
         {editing ? null : (
@@ -170,7 +175,7 @@ export const Message = ({
               "absolute top-0 right-1 z-10 -translate-y-1/2",
               toolbarPinned
                 ? "flex"
-                : "hidden group-hover:flex group-focus-within:flex"
+                : "hidden group-hover:flex group-focus-within:flex",
             )}
           >
             <MessageToolbar
@@ -202,10 +207,15 @@ export const Message = ({
             className="mt-0.5 shrink-0 rounded-full"
           >
             <Avatar className="size-9">
-              <AvatarImage src={message.user.imageUrl} alt={message.user.name} />
+              <AvatarImage
+                src={message.user.imageUrl}
+                alt={message.user.name}
+              />
               <AvatarFallback
                 className="text-xs font-semibold text-white"
-                style={{ backgroundColor: messageAvatarColor(message.user.name) }}
+                style={{
+                  backgroundColor: messageAvatarColor(message.user.name),
+                }}
               >
                 {messageInitials(message.user.name) || "?"}
               </AvatarFallback>
@@ -291,7 +301,7 @@ export const Message = ({
                         "flex h-6 items-center gap-1 rounded-full border px-2 text-xs",
                         reacted
                           ? "border-[#1264a3] bg-[#e8f5fa] text-[#1264a3]"
-                          : "border-[#e2e2e2] bg-white text-[#1d1c1d] hover:bg-[#f8f8f8]"
+                          : "border-[#e2e2e2] bg-white text-[#1d1c1d] hover:bg-[#f8f8f8]",
                       )}
                     >
                       <span>{reaction.value}</span>
@@ -316,7 +326,9 @@ export const Message = ({
                   className="size-4 rounded-sm object-cover"
                 />
               ) : null}
-              {message.threadCount === 1 ? "1 reply" : `${message.threadCount} replies`}
+              {message.threadCount === 1
+                ? "1 reply"
+                : `${message.threadCount} replies`}
               {message.threadName ? (
                 <span className="font-normal text-[#616061]">
                   Last reply from {message.threadName}

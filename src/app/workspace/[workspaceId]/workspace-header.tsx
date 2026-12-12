@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ListFilter, Loader2, Settings, SquarePen, UserPlus } from "lucide-react";
+import {
+  ChevronDown,
+  ListFilter,
+  Loader2,
+  Settings,
+  SquarePen,
+  UserPlus,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -72,9 +79,7 @@ export const WorkspaceHeader = () => {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="cursor-pointer"
-                  onClick={() =>
-                    setTimeout(() => setPreferencesOpen(true), 0)
-                  }
+                  onClick={() => setTimeout(() => setPreferencesOpen(true), 0)}
                 >
                   <Settings className="size-4" />
                   Preferences

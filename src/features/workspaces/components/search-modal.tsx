@@ -43,9 +43,9 @@ export const SearchModal = () => {
   const sortedChannels = useMemo(
     () =>
       [...(channels ?? [])].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+        a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
       ),
-    [channels]
+    [channels],
   );
 
   const sortedMembers = useMemo(
@@ -54,10 +54,10 @@ export const SearchModal = () => {
         memberDisplayName(a.user.name).localeCompare(
           memberDisplayName(b.user.name),
           undefined,
-          { sensitivity: "base" }
-        )
+          { sensitivity: "base" },
+        ),
       ),
-    [members]
+    [members],
   );
 
   useEffect(() => {
@@ -128,7 +128,9 @@ export const SearchModal = () => {
                     <CommandItem
                       key={member._id}
                       value={member._id}
-                      keywords={[name, email, isYou ? "you" : ""].filter(Boolean)}
+                      keywords={[name, email, isYou ? "you" : ""].filter(
+                        Boolean,
+                      )}
                       onSelect={() =>
                         goTo(`/workspace/${workspaceId}/member/${member._id}`)
                       }

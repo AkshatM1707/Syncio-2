@@ -45,7 +45,9 @@ export const WorkspaceInfoModal = () => {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {isLoading ? "Loading workspace..." : workspace?.name ?? "Workspace"}
+            {isLoading
+              ? "Loading workspace..."
+              : (workspace?.name ?? "Workspace")}
           </DialogTitle>
           <DialogDescription>
             Share this join code to add a new member.
@@ -59,7 +61,7 @@ export const WorkspaceInfoModal = () => {
             </p>
             <div className="flex items-center gap-2">
               <code className="flex-1 rounded-md border bg-muted px-3 py-2 text-sm font-mono tracking-widest">
-                {isLoading ? "······" : workspace?.joinCode ?? "—"}
+                {isLoading ? "······" : (workspace?.joinCode ?? "—")}
               </code>
               <Button
                 type="button"
@@ -76,7 +78,11 @@ export const WorkspaceInfoModal = () => {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setOpen(false)}
+          >
             Close
           </Button>
           <Button type="button" onClick={handleViewMembers}>

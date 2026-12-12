@@ -6,12 +6,12 @@ import { mutation, QueryCtx } from "./_generated/server";
 const getMember = async (
   ctx: QueryCtx,
   workspaceId: Id<"workspaces">,
-  userId: Id<"users">
+  userId: Id<"users">,
 ) => {
   return ctx.db
     .query("members")
     .withIndex("by_workspace_id_user_id", (q) =>
-      q.eq("workspaceId", workspaceId).eq("userId", userId)
+      q.eq("workspaceId", workspaceId).eq("userId", userId),
     )
     .unique();
 };
@@ -22,7 +22,7 @@ export const toggle = mutation({
     value: v.string(),
   },
   handler: async (ctx, args) => {
-const identity = await ctx.auth.getUserIdentity();
+    const identity = await ctx.auth.getUserIdentity();
 
     if (!identity) {
       throw new Error("Unauthorized");
@@ -57,8 +57,8 @@ const identity = await ctx.auth.getUserIdentity();
         q.and(
           q.eq(q.field("messageId"), args.messageId),
           q.eq(q.field("memberId"), member._id),
-          q.eq(q.field("value"), args.value)
-        )
+          q.eq(q.field("value"), args.value),
+        ),
       )
       .first();
 

@@ -34,7 +34,7 @@ export const WorkspaceSwitcher = () => {
           {workspaceLoading ? (
             <Loader2 className="size-5 animate-spin shrink-0" />
           ) : (
-            workspace?.name?.charAt(0).toUpperCase() ?? "W"
+            (workspace?.name?.charAt(0).toUpperCase() ?? "W")
           )}
         </Button>
       </DropdownMenuTrigger>

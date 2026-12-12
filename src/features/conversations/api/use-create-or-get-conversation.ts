@@ -16,7 +16,7 @@ export const useCreateOrGetConversation = () => {
     async (values: RequestType) => {
       return await mutation(values);
     },
-    [mutation]
+    [mutation],
   );
 
   return { mutate };

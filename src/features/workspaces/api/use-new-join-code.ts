@@ -39,7 +39,9 @@ export const useNewJoinCode = () => {
         return response;
       } catch (err) {
         const error =
-          err instanceof Error ? err : new Error("Failed to generate join code");
+          err instanceof Error
+            ? err
+            : new Error("Failed to generate join code");
         setError(error);
         setStatus("error");
         options?.onError?.(error);
@@ -51,7 +53,7 @@ export const useNewJoinCode = () => {
         options?.onSettled?.();
       }
     },
-    [mutation]
+    [mutation],
   );
 
   return {

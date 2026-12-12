@@ -51,7 +51,7 @@ export const useLeaveWorkspace = () => {
         options?.onSettled?.();
       }
     },
-    [mutation]
+    [mutation],
   );
 
   return {

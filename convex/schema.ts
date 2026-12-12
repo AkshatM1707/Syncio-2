@@ -9,14 +9,13 @@ const schema = defineSchema({
     imageUrl: v.optional(v.string()),
     email: v.optional(v.string()),
   }).index("byExternalId", ["externalId"]),
-  
+
   workspaces: defineTable({
-    name:v.string() ,
-    userId : v.id("users") ,
-    joinCode : v.string(),
-  
+    name: v.string(),
+    userId: v.id("users"),
+    joinCode: v.string(),
   }),
-   members: defineTable({
+  members: defineTable({
     userId: v.id("users"),
     workspaceId: v.id("workspaces"),
     role: v.union(v.literal("admin"), v.literal("member")),
@@ -68,7 +67,6 @@ const schema = defineSchema({
     .index("by_workspace_id", ["workspaceId"])
     .index("by_message_id", ["messageId"])
     .index("by_member_id", ["memberId"]),
-
 });
 
-export default schema ;
+export default schema;

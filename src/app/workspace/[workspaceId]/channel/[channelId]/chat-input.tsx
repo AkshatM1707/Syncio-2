@@ -67,7 +67,9 @@ export const ChatInput = ({
       throw new Error("Failed to upload image");
     }
 
-    const { storageId } = (await result.json()) as { storageId: Id<"_storage"> };
+    const { storageId } = (await result.json()) as {
+      storageId: Id<"_storage">;
+    };
     return storageId;
   };
 
@@ -81,10 +83,11 @@ export const ChatInput = ({
         conversationId
           ? { body, image: storageId, workspaceId, conversationId }
           : { body, image: storageId, workspaceId, channelId },
-        { throwError: true }
+        { throwError: true },
       );
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to send message";
+      const message =
+        error instanceof Error ? error.message : "Failed to send message";
       toast.error(message);
       throw error;
     } finally {

@@ -2,10 +2,7 @@ import { v } from "convex/values";
 import { mutation, query, QueryCtx } from "./_generated/server";
 import { Id } from "./_generated/dataModel";
 
-async function getMember(
-  ctx: QueryCtx,
-  workspaceId: Id<"workspaces">
-) {
+async function getMember(ctx: QueryCtx, workspaceId: Id<"workspaces">) {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) {
     return null;
@@ -23,15 +20,12 @@ async function getMember(
   return await ctx.db
     .query("members")
     .withIndex("by_workspace_id_user_id", (q) =>
-      q.eq("workspaceId", workspaceId).eq("userId", user._id)
+      q.eq("workspaceId", workspaceId).eq("userId", user._id),
     )
     .unique();
 }
 
-async function getMemberOrThrow(
-  ctx: QueryCtx,
-  workspaceId: Id<"workspaces">
-) {
+async function getMemberOrThrow(ctx: QueryCtx, workspaceId: Id<"workspaces">) {
   const member = await getMember(ctx, workspaceId);
   if (!member) {
     throw new Error("Unauthorized");
@@ -53,7 +47,9 @@ export const get = query({
 
     return await ctx.db
       .query("channels")
-      .withIndex("by_workspace_id", (q) => q.eq("workspaceId", args.workspaceId))
+      .withIndex("by_workspace_id", (q) =>
+        q.eq("workspaceId", args.workspaceId),
+      )
       .collect();
   },
 });
@@ -93,11 +89,13 @@ export const create = mutation({
 
     const existing = await ctx.db
       .query("channels")
-      .withIndex("by_workspace_id", (q) => q.eq("workspaceId", args.workspaceId))
+      .withIndex("by_workspace_id", (q) =>
+        q.eq("workspaceId", args.workspaceId),
+      )
       .collect();
 
     const duplicate = existing.find(
-      (channel) => channel.name.toLowerCase() === name.toLowerCase()
+      (channel) => channel.name.toLowerCase() === name.toLowerCase(),
     );
     if (duplicate) {
       throw new Error("A channel with this name already exists");
@@ -134,13 +132,13 @@ export const update = mutation({
     const existing = await ctx.db
       .query("channels")
       .withIndex("by_workspace_id", (q) =>
-        q.eq("workspaceId", channel.workspaceId)
+        q.eq("workspaceId", channel.workspaceId),
       )
       .collect();
 
     const duplicate = existing.find(
       (item) =>
-        item._id !== args.id && item.name.toLowerCase() === name.toLowerCase()
+        item._id !== args.id && item.name.toLowerCase() === name.toLowerCase(),
     );
     if (duplicate) {
       throw new Error("A channel with this name already exists");

@@ -13,7 +13,7 @@ export const useGetMember = ({ id }: UseGetMemberProps) => {
   const { isAuthenticated } = useConvexAuth();
   const data = useQuery(
     api.members.getById,
-    isAuthenticated && id ? { id } : "skip"
+    isAuthenticated && id ? { id } : "skip",
   );
   const isLoading = id !== undefined && data === undefined;
 

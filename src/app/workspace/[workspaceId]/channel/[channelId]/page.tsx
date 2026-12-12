@@ -33,8 +33,11 @@ const ChannelPageContent = () => {
   const channelId = useChannelId();
   const workspaceId = useWorkspaceId();
   const { data: channel, isLoading } = useGetChannel({ channelId });
-  const { parentMessageId, openThread, closeThread } = useThreadPanel(channelId);
-  const [profileMemberId, setProfileMemberId] = useState<Id<"members"> | null>(null);
+  const { parentMessageId, openThread, closeThread } =
+    useThreadPanel(channelId);
+  const [profileMemberId, setProfileMemberId] = useState<Id<"members"> | null>(
+    null,
+  );
 
   useEffect(() => {
     setProfileMemberId(null);

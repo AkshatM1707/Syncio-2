@@ -21,7 +21,7 @@ export const SidebarButton = ({
         size="icon"
         className={cn(
           "size-9 rounded-lg text-white/80 hover:bg-white/20 hover:text-white",
-          isActive && "bg-white/20 text-white"
+          isActive && "bg-white/20 text-white",
         )}
       >
         <Icon className="size-5" />

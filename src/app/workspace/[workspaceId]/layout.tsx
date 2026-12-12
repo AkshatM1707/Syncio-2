@@ -27,7 +27,7 @@ const WorkspaceIdLayout = ({ children }: WorkspaceIdLayoutProps) => {
   const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
   const currentMember = useQuery(
     api.members.getCurrent,
-    isAuthenticated ? { workspaceId } : "skip"
+    isAuthenticated ? { workspaceId } : "skip",
   );
 
   useEffect(() => {
@@ -56,7 +56,10 @@ const WorkspaceIdLayout = ({ children }: WorkspaceIdLayoutProps) => {
           >
             <ChannelSidebar />
           </ResizablePanel>
-          <ResizableHandle withHandle className="w-1.5 bg-[#3F1543] hover:bg-white/25 transition-colors" />
+          <ResizableHandle
+            withHandle
+            className="w-1.5 bg-[#3F1543] hover:bg-white/25 transition-colors"
+          />
           <ResizablePanel id="main" minSize={400}>
             <div className="h-full min-w-0 bg-white">{children}</div>
           </ResizablePanel>

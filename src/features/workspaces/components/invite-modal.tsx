@@ -55,7 +55,7 @@ export const InviteModal = ({ open, setOpen }: InviteModalProps) => {
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -90,7 +90,7 @@ export const InviteModal = ({ open, setOpen }: InviteModalProps) => {
                 Join code
               </p>
               <p className="font-mono text-4xl font-bold tracking-[0.3em]">
-                {isLoading ? "······" : joinCode ?? "—"}
+                {isLoading ? "······" : (joinCode ?? "—")}
               </p>
               <Button
                 type="button"

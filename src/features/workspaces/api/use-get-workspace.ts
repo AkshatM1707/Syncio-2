@@ -2,10 +2,7 @@ import { useParams } from "next/navigation";
 
 import { Id } from "../../../../convex/_generated/dataModel";
 
-
-interface useGetWorkspaceProps{
-    
-}
+interface useGetWorkspaceProps {}
 export const useWorkspaceId = () => {
   const params = useParams();
 

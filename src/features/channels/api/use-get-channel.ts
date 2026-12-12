@@ -13,7 +13,7 @@ export const useGetChannel = ({ channelId }: UseGetChannelProps) => {
   const { isAuthenticated } = useConvexAuth();
   const data = useQuery(
     api.channels.getById,
-    isAuthenticated && channelId ? { id: channelId } : "skip"
+    isAuthenticated && channelId ? { id: channelId } : "skip",
   );
   const isLoading = channelId !== undefined && data === undefined;
 

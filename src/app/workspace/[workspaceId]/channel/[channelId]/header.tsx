@@ -43,7 +43,8 @@ export const ChannelHeader = ({ name }: ChannelHeaderProps) => {
 
   const [EditDialog, confirmEdit] = useConfirm({
     title: "Rename this channel?",
-    message: "You can change the channel name. This updates it for everyone in the workspace.",
+    message:
+      "You can change the channel name. This updates it for everyone in the workspace.",
     variant: "default",
     confirmText: "Edit",
   });
@@ -90,7 +91,7 @@ export const ChannelHeader = ({ name }: ChannelHeaderProps) => {
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -109,7 +110,7 @@ export const ChannelHeader = ({ name }: ChannelHeaderProps) => {
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -181,7 +182,10 @@ export const ChannelHeader = ({ name }: ChannelHeaderProps) => {
                       >
                         Cancel
                       </Button>
-                      <Button type="submit" disabled={isUpdating || !value.trim()}>
+                      <Button
+                        type="submit"
+                        disabled={isUpdating || !value.trim()}
+                      >
                         {isUpdating ? "Saving..." : "Save"}
                       </Button>
                     </div>

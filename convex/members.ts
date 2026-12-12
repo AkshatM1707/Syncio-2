@@ -20,7 +20,7 @@ export const get = query({
     const member = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", args.workspaceId).eq("userId", userId)
+        q.eq("workspaceId", args.workspaceId).eq("userId", userId),
       )
       .unique();
 
@@ -28,7 +28,9 @@ export const get = query({
 
     const data = await ctx.db
       .query("members")
-      .withIndex("by_workspace_id", (q) => q.eq("workspaceId", args.workspaceId))
+      .withIndex("by_workspace_id", (q) =>
+        q.eq("workspaceId", args.workspaceId),
+      )
       .collect();
 
     const members = [];
@@ -55,7 +57,7 @@ export const getCurrent = query({
     const member = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", args.workspaceId).eq("userId", userId)
+        q.eq("workspaceId", args.workspaceId).eq("userId", userId),
       )
       .unique();
 
@@ -75,7 +77,7 @@ export const getById = query({
     const currentMember = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", member.workspaceId).eq("userId", userId)
+        q.eq("workspaceId", member.workspaceId).eq("userId", userId),
       )
       .unique();
 
@@ -106,7 +108,7 @@ export const updateRole = mutation({
     const currentMember = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", memberToUpdate.workspaceId).eq("userId", userId)
+        q.eq("workspaceId", memberToUpdate.workspaceId).eq("userId", userId),
       )
       .unique();
 
@@ -135,7 +137,7 @@ export const remove = mutation({
     const currentMember = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", memberToRemove.workspaceId).eq("userId", userId)
+        q.eq("workspaceId", memberToRemove.workspaceId).eq("userId", userId),
       )
       .unique();
 
@@ -162,7 +164,7 @@ export const leave = mutation({
     const member = await ctx.db
       .query("members")
       .withIndex("by_workspace_id_user_id", (q) =>
-        q.eq("workspaceId", args.workspaceId).eq("userId", userId)
+        q.eq("workspaceId", args.workspaceId).eq("userId", userId),
       )
       .unique();
 

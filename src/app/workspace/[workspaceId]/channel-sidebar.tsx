@@ -5,7 +5,14 @@ import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useToggle } from "react-use";
 import { useUser } from "@clerk/nextjs";
-import { ChevronDown, Hash, Loader2, MessageSquareText, Plus, SendHorizonal } from "lucide-react";
+import {
+  ChevronDown,
+  Hash,
+  Loader2,
+  MessageSquareText,
+  Plus,
+  SendHorizonal,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -67,7 +74,9 @@ export const ChannelSidebar = () => {
   const [showMembers, toggleMembers] = useToggle(true);
 
   const sortedMembers = [...(members ?? [])].sort((a, b) =>
-    memberDisplayName(a.user.name).localeCompare(memberDisplayName(b.user.name))
+    memberDisplayName(a.user.name).localeCompare(
+      memberDisplayName(b.user.name),
+    ),
   );
   const isAdmin = currentMember?.role === "admin";
 
@@ -90,7 +99,7 @@ export const ChannelSidebar = () => {
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -106,11 +115,14 @@ export const ChannelSidebar = () => {
               "flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] transition-colors",
               threadsActive
                 ? "bg-[#1164A3] font-medium text-white"
-                : "text-white/90 hover:bg-white/10"
+                : "text-white/90 hover:bg-white/10",
             )}
           >
             <MessageSquareText
-              className={cn("size-4 shrink-0", threadsActive ? "text-white" : "text-white/60")}
+              className={cn(
+                "size-4 shrink-0",
+                threadsActive ? "text-white" : "text-white/60",
+              )}
             />
             <span className="truncate">Threads</span>
           </Link>
@@ -120,11 +132,14 @@ export const ChannelSidebar = () => {
               "flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] transition-colors",
               draftsActive
                 ? "bg-[#1164A3] font-medium text-white"
-                : "text-white/90 hover:bg-white/10"
+                : "text-white/90 hover:bg-white/10",
             )}
           >
             <SendHorizonal
-              className={cn("size-4 shrink-0", draftsActive ? "text-white" : "text-white/60")}
+              className={cn(
+                "size-4 shrink-0",
+                draftsActive ? "text-white" : "text-white/60",
+              )}
             />
             <span className="truncate">Drafts and sent</span>
             {drafts.length > 0 ? (
@@ -149,7 +164,7 @@ export const ChannelSidebar = () => {
               <ChevronDown
                 className={cn(
                   "size-4 transition-transform",
-                  !showChannels && "-rotate-90"
+                  !showChannels && "-rotate-90",
                 )}
               />
             </Button>
@@ -191,13 +206,13 @@ export const ChannelSidebar = () => {
                       "flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] transition-colors",
                       isActive
                         ? "bg-[#1164A3] text-white font-medium"
-                        : "text-white/90 hover:bg-white/10"
+                        : "text-white/90 hover:bg-white/10",
                     )}
                   >
                     <Hash
                       className={cn(
                         "size-4 shrink-0",
-                        isActive ? "text-white" : "text-white/60"
+                        isActive ? "text-white" : "text-white/60",
                       )}
                     />
                     <span className="truncate">{channel.name}</span>
@@ -222,13 +237,15 @@ export const ChannelSidebar = () => {
                   onClick={toggleMembers}
                   aria-expanded={showMembers}
                   aria-label={
-                    showMembers ? "Hide direct messages" : "Show direct messages"
+                    showMembers
+                      ? "Hide direct messages"
+                      : "Show direct messages"
                   }
                 >
                   <ChevronDown
                     className={cn(
                       "size-4 transition-transform",
-                      !showMembers && "-rotate-90"
+                      !showMembers && "-rotate-90",
                     )}
                   />
                 </Button>
@@ -274,7 +291,7 @@ export const ChannelSidebar = () => {
                         "flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] transition-colors",
                         isActive
                           ? "bg-[#1164A3] font-medium text-white"
-                          : "text-white/90 hover:bg-white/10"
+                          : "text-white/90 hover:bg-white/10",
                       )}
                     >
                       <Avatar className="size-5 shrink-0">

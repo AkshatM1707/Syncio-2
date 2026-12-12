@@ -13,7 +13,7 @@ export const useGetThreads = ({ workspaceId }: UseGetThreadsProps) => {
   const { isAuthenticated } = useConvexAuth();
   const data = useQuery(
     api.messages.listThreads,
-    isAuthenticated ? { workspaceId } : "skip"
+    isAuthenticated ? { workspaceId } : "skip",
   );
   const isLoading = data === undefined;
 

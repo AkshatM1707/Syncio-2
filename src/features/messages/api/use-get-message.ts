@@ -13,7 +13,7 @@ export const useGetMessage = ({ id }: UseGetMessageProps) => {
   const { isAuthenticated } = useConvexAuth();
   const data = useQuery(
     api.messages.getOne,
-    isAuthenticated && id ? { id } : "skip"
+    isAuthenticated && id ? { id } : "skip",
   );
   const isLoading = id !== null && data === undefined;
 

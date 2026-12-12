@@ -10,7 +10,9 @@ export function useThreadPanel(resetKey?: string) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const threadParam = searchParams.get("thread");
-  const [parentMessageId, setParentMessageId] = useState<Id<"messages"> | null>(null);
+  const [parentMessageId, setParentMessageId] = useState<Id<"messages"> | null>(
+    null,
+  );
 
   useEffect(() => {
     setParentMessageId(threadParam ? (threadParam as Id<"messages">) : null);

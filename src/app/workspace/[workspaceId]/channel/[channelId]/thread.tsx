@@ -93,7 +93,9 @@ export const Thread = ({
       throw new Error("Failed to upload image");
     }
 
-    const { storageId } = (await result.json()) as { storageId: Id<"_storage"> };
+    const { storageId } = (await result.json()) as {
+      storageId: Id<"_storage">;
+    };
     return storageId;
   };
 
@@ -113,10 +115,11 @@ export const Thread = ({
           conversationId: channelId ? undefined : message.conversationId,
           parentMessageId: messageId,
         },
-        { throwError: true }
+        { throwError: true },
       );
     } catch (error) {
-      const description = error instanceof Error ? error.message : "Failed to send reply";
+      const description =
+        error instanceof Error ? error.message : "Failed to send reply";
       toast.error(description);
       throw error;
     } finally {
@@ -149,7 +152,9 @@ export const Thread = ({
             <Message
               message={message}
               compact={false}
-              isAuthor={!!currentMember && message.memberId === currentMember._id}
+              isAuthor={
+                !!currentMember && message.memberId === currentMember._id
+              }
               currentMemberId={currentMember?._id}
               hideThread
               onThread={() => {}}
@@ -162,7 +167,9 @@ export const Thread = ({
                 <Loader2 className="size-5 animate-spin text-muted-foreground" />
               </div>
             ) : items.length === 0 ? (
-              <p className="px-2 py-2 text-sm text-[#616061]">No replies yet.</p>
+              <p className="px-2 py-2 text-sm text-[#616061]">
+                No replies yet.
+              </p>
             ) : (
               items.map((reply, index) => {
                 const previous = items[index - 1];
@@ -170,14 +177,17 @@ export const Thread = ({
                   !!previous &&
                   isSameDay(previous._creationTime, reply._creationTime) &&
                   previous.memberId === reply.memberId &&
-                  reply._creationTime - previous._creationTime < COMPACT_WINDOW_MS;
+                  reply._creationTime - previous._creationTime <
+                    COMPACT_WINDOW_MS;
 
                 return (
                   <Message
                     key={reply._id}
                     message={reply}
                     compact={compact}
-                    isAuthor={!!currentMember && reply.memberId === currentMember._id}
+                    isAuthor={
+                      !!currentMember && reply.memberId === currentMember._id
+                    }
                     currentMemberId={currentMember?._id}
                     hideThread
                     onThread={() => {}}

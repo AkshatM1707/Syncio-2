@@ -27,7 +27,9 @@ export const ConversationHeader = ({
             {name.charAt(0).toUpperCase()}
           </AvatarFallback>
         </Avatar>
-        <span className="truncate text-lg font-semibold text-foreground">{name}</span>
+        <span className="truncate text-lg font-semibold text-foreground">
+          {name}
+        </span>
       </button>
     </header>
   );

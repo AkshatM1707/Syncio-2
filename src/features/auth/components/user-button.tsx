@@ -31,7 +31,7 @@ export const UserButton = () => {
   console.log("Logged in", { clerk: user, convex: convexUser });
 
   return (
-    <DropdownMenu modal={false}> 
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger className="outline-none relative">
         <Avatar className="rounded-md size-10 hover:opacity-75 transition">
           <AvatarImage

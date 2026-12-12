@@ -64,7 +64,8 @@ export function listDrafts(workspaceId: string) {
   return readAll()
     .filter(
       (draft) =>
-        draft.workspaceId === workspaceId && plainTextFromHtml(draft.body).length > 0
+        draft.workspaceId === workspaceId &&
+        plainTextFromHtml(draft.body).length > 0,
     )
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }

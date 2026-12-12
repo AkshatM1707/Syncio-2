@@ -52,7 +52,8 @@ const ThreadsPage = () => {
             {threads.map((thread) => {
               const author = memberDisplayName(thread.user.name);
               const preview =
-                plainTextFromHtml(thread.body) || (thread.image ? "Sent an image" : "Message");
+                plainTextFromHtml(thread.body) ||
+                (thread.image ? "Sent an image" : "Message");
               const location = thread.channelId
                 ? `#${thread.locationLabel}`
                 : memberDisplayName(thread.locationLabel);
@@ -76,7 +77,10 @@ const ThreadsPage = () => {
                       </span>
                     ) : (
                       <Avatar className="size-9 shrink-0">
-                        <AvatarImage src={thread.locationImageUrl} alt={location} />
+                        <AvatarImage
+                          src={thread.locationImageUrl ?? undefined}
+                          alt={location}
+                        />
                         <AvatarFallback className="bg-sky-500 text-sm font-medium text-white">
                           {location.charAt(0).toUpperCase()}
                         </AvatarFallback>
@@ -102,7 +106,8 @@ const ThreadsPage = () => {
                         {thread.threadName ? (
                           <span className="font-normal text-[#616061]">
                             {" "}
-                            · Last reply from {memberDisplayName(thread.threadName)}
+                            · Last reply from{" "}
+                            {memberDisplayName(thread.threadName)}
                           </span>
                         ) : null}
                       </span>
@@ -115,9 +120,12 @@ const ThreadsPage = () => {
         ) : (
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
             <MessageSquareText className="size-10 text-[#616061]" />
-            <p className="mt-3 text-base font-semibold text-[#1d1c1d]">No threads yet</p>
+            <p className="mt-3 text-base font-semibold text-[#1d1c1d]">
+              No threads yet
+            </p>
             <p className="mt-1 max-w-sm text-sm text-[#616061]">
-              Replies in channels and direct messages show up here. Open one to jump back into the conversation.
+              Replies in channels and direct messages show up here. Open one to
+              jump back into the conversation.
             </p>
           </div>
         )}

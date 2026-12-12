@@ -1,15 +1,14 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: 'Syncio',
-    description: 'SignUp Page',
+  title: "Syncio",
+  description: "SignUp Page",
 };
 
 export default function RootLayout({
-    children,
+  children,
 }: Readonly<{
-    children: React.ReactNode;
+  children: React.ReactNode;
 }>) {
-    return (
-        children);
+  return children;
 }

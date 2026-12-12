@@ -13,7 +13,7 @@ export const useGetChannels = ({ workspaceId }: UseGetChannelsProps) => {
   const { isAuthenticated } = useConvexAuth();
   const data = useQuery(
     api.channels.get,
-    isAuthenticated ? { workspaceId } : "skip"
+    isAuthenticated ? { workspaceId } : "skip",
   );
   const isLoading = data === undefined;
 

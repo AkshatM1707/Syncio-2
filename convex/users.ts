@@ -1,4 +1,9 @@
-import { internalMutation, mutation, query, QueryCtx } from "./_generated/server";
+import {
+  internalMutation,
+  mutation,
+  query,
+  QueryCtx,
+} from "./_generated/server";
 import { UserJSON } from "@clerk/backend";
 import { v, Validator } from "convex/values";
 
@@ -14,14 +19,16 @@ function isPlaceholderName(name: string) {
 
 export function primaryEmailFromClerk(data: UserJSON) {
   const primary =
-    data.email_addresses.find((email) => email.id === data.primary_email_address_id) ??
-    data.email_addresses[0];
+    data.email_addresses.find(
+      (email) => email.id === data.primary_email_address_id,
+    ) ?? data.email_addresses[0];
   return cleanEmail(primary?.email_address);
 }
 
 function cleanEmail(value: string | null | undefined) {
   const trimmed = value?.trim().toLowerCase() ?? "";
-  if (!trimmed || !trimmed.includes("@") || trimmed.length > 320) return undefined;
+  if (!trimmed || !trimmed.includes("@") || trimmed.length > 320)
+    return undefined;
   return trimmed;
 }
 
@@ -35,7 +42,7 @@ export function displayNameFromClerk(data: UserJSON) {
     ?.map((account) =>
       [cleanNamePart(account.first_name), cleanNamePart(account.last_name)]
         .filter(Boolean)
-        .join(" ")
+        .join(" "),
     )
     .find(Boolean);
   if (fromExternalAccount) return fromExternalAccount;

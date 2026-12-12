@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from "react";
 import { ImageIcon, Smile, X } from "lucide-react";
 import { MdSend } from "react-icons/md";
 import { PiTextAa } from "react-icons/pi";
@@ -114,7 +120,10 @@ const Editor = ({
     if (html) {
       quill.setContents(quill.clipboard.convert({ html }), "silent");
       quill.setSelection(Math.max(quill.getLength() - 1, 0), 0, "silent");
-    } else if (initialValue && (!Array.isArray(initialValue) || initialValue.length > 0)) {
+    } else if (
+      initialValue &&
+      (!Array.isArray(initialValue) || initialValue.length > 0)
+    ) {
       quill.setContents(initialValue, "silent");
       quill.setSelection(Math.max(quill.getLength() - 1, 0), 0, "silent");
     }
@@ -123,7 +132,11 @@ const Editor = ({
     const submit = async () => {
       const text = quill.getText().replace(/\n$/, "").trim();
       const currentImage = imageRef.current;
-      if ((!text && !currentImage && !allowEmptyRef.current) || submittingRef.current) return;
+      if (
+        (!text && !currentImage && !allowEmptyRef.current) ||
+        submittingRef.current
+      )
+        return;
 
       const body = quill.root.innerHTML;
       submittingRef.current = true;
@@ -147,7 +160,7 @@ const Editor = ({
       bindings: Record<string, unknown[]>;
       addBinding: (
         binding: { key: string; shiftKey?: boolean },
-        handler: () => void
+        handler: () => void,
       ) => void;
     };
     const insertLineBreak = () => {
@@ -239,7 +252,12 @@ const Editor = ({
   };
 
   return (
-    <div className={cn("chat-editor", !toolbarVisible && "chat-editor--toolbar-hidden")}>
+    <div
+      className={cn(
+        "chat-editor",
+        !toolbarVisible && "chat-editor--toolbar-hidden",
+      )}
+    >
       <input
         ref={imageElementRef}
         type="file"
@@ -312,7 +330,10 @@ const Editor = ({
             </Hint>
             <Hint description="Send message" side="top">
               <span
-                className={cn("ml-auto inline-flex", !canSend && "cursor-not-allowed")}
+                className={cn(
+                  "ml-auto inline-flex",
+                  !canSend && "cursor-not-allowed",
+                )}
               >
                 <button
                   type="button"
@@ -349,7 +370,10 @@ const Editor = ({
       </div>
       {!isEmpty ? (
         <p className="px-2.5 pb-2 text-right text-[11px] leading-4 text-[#8b8b8b]">
-          <kbd className="font-sans font-medium text-[#616061]">Shift + Enter</kbd> to add a new line
+          <kbd className="font-sans font-medium text-[#616061]">
+            Shift + Enter
+          </kbd>{" "}
+          to add a new line
         </p>
       ) : null}
     </div>

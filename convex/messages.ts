@@ -16,7 +16,7 @@ const populateThread = async (ctx: QueryCtx, messageId: Id<"messages">) => {
   const messages = await ctx.db
     .query("messages")
     .withIndex("by_parent_message_id", (q) =>
-      q.eq("parentMessageId", messageId)
+      q.eq("parentMessageId", messageId),
     )
     .collect();
 
@@ -58,11 +58,19 @@ const populateReactions = (ctx: QueryCtx, messageId: Id<"messages">) => {
     .collect();
 };
 
-const getGroupedReactions = async (ctx: QueryCtx, messageId: Id<"messages">) => {
+const getGroupedReactions = async (
+  ctx: QueryCtx,
+  messageId: Id<"messages">,
+) => {
   const reactions = await populateReactions(ctx, messageId);
   const grouped = new Map<
     string,
-    { value: string; count: number; memberIds: Id<"members">[]; names: string[] }
+    {
+      value: string;
+      count: number;
+      memberIds: Id<"members">[];
+      names: string[];
+    }
   >();
 
   for (const reaction of reactions) {
@@ -92,7 +100,9 @@ const getGroupedReactions = async (ctx: QueryCtx, messageId: Id<"messages">) => 
 
 const enrichMessage = async (ctx: QueryCtx, message: Doc<"messages">) => {
   const authorMember = await populateMember(ctx, message.memberId);
-  const author = authorMember ? await populateUser(ctx, authorMember.userId) : null;
+  const author = authorMember
+    ? await populateUser(ctx, authorMember.userId)
+    : null;
   const image = message.image ? await ctx.storage.getUrl(message.image) : null;
   const reactions = await getGroupedReactions(ctx, message._id);
   const thread = await populateThread(ctx, message._id);
@@ -141,12 +151,12 @@ const populateMember = (ctx: QueryCtx, memberId: Id<"members">) => {
 const getMember = async (
   ctx: QueryCtx,
   workspaceId: Id<"workspaces">,
-  userId: Id<"users">
+  userId: Id<"users">,
 ) => {
   return ctx.db
     .query("members")
     .withIndex("by_workspace_id_user_id", (q) =>
-      q.eq("workspaceId", workspaceId).eq("userId", userId)
+      q.eq("workspaceId", workspaceId).eq("userId", userId),
     )
     .unique();
 };
@@ -160,7 +170,9 @@ export const list = query({
     const user = await getCurrentUser(ctx);
     const channel = user ? await ctx.db.get(args.channelId) : null;
     const member =
-      user && channel ? await getMember(ctx, channel.workspaceId, user._id) : null;
+      user && channel
+        ? await getMember(ctx, channel.workspaceId, user._id)
+        : null;
 
     if (!user || !channel || !member) {
       return {
@@ -176,7 +188,7 @@ export const list = query({
         q
           .eq("channelId", args.channelId)
           .eq("parentMessageId", undefined)
-          .eq("conversationId", undefined)
+          .eq("conversationId", undefined),
       )
       .order("desc")
       .paginate(args.paginationOpts);
@@ -184,7 +196,7 @@ export const list = query({
     return {
       ...result,
       page: await Promise.all(
-        result.page.map((message) => enrichMessage(ctx, message))
+        result.page.map((message) => enrichMessage(ctx, message)),
       ),
     };
   },
@@ -223,7 +235,7 @@ export const listByConversation = query({
         q
           .eq("channelId", undefined)
           .eq("parentMessageId", undefined)
-          .eq("conversationId", args.conversationId)
+          .eq("conversationId", args.conversationId),
       )
       .order("desc")
       .paginate(args.paginationOpts);
@@ -231,7 +243,7 @@ export const listByConversation = query({
     return {
       ...result,
       page: await Promise.all(
-        result.page.map((message) => enrichMessage(ctx, message))
+        result.page.map((message) => enrichMessage(ctx, message)),
       ),
     };
   },
@@ -264,7 +276,9 @@ export const listThreads = query({
 
     const messages = await ctx.db
       .query("messages")
-      .withIndex("by_workspace_id", (q) => q.eq("workspaceId", args.workspaceId))
+      .withIndex("by_workspace_id", (q) =>
+        q.eq("workspaceId", args.workspaceId),
+      )
       .collect();
 
     const repliesByParent = new Map<
@@ -292,7 +306,11 @@ export const listThreads = query({
 
     for (const [parentId, meta] of repliesByParent) {
       const parent = await ctx.db.get(parentId);
-      if (!parent || parent.workspaceId !== args.workspaceId || parent.parentMessageId) {
+      if (
+        !parent ||
+        parent.workspaceId !== args.workspaceId ||
+        parent.parentMessageId
+      ) {
         continue;
       }
 
@@ -308,7 +326,8 @@ export const listThreads = query({
         locationLabel = channel.name;
       } else if (parent.conversationId) {
         const conversation = await ctx.db.get(parent.conversationId);
-        if (!conversation || conversation.workspaceId !== args.workspaceId) continue;
+        if (!conversation || conversation.workspaceId !== args.workspaceId)
+          continue;
         const isParticipant =
           conversation.memberOneId === member._id ||
           conversation.memberTwoId === member._id;
@@ -337,7 +356,9 @@ export const listThreads = query({
       const latestUser = latestMember
         ? await populateUser(ctx, latestMember.userId)
         : null;
-      const image = parent.image ? await ctx.storage.getUrl(parent.image) : null;
+      const image = parent.image
+        ? await ctx.storage.getUrl(parent.image)
+        : null;
 
       threads.push({
         _id: parent._id,
@@ -377,7 +398,7 @@ export const listReplies = query({
     const replies = await ctx.db
       .query("messages")
       .withIndex("by_parent_message_id", (q) =>
-        q.eq("parentMessageId", args.parentMessageId)
+        q.eq("parentMessageId", args.parentMessageId),
       )
       .collect();
 
@@ -455,7 +476,9 @@ export const remove = mutation({
 
     const replies = await ctx.db
       .query("messages")
-      .withIndex("by_parent_message_id", (q) => q.eq("parentMessageId", args.id))
+      .withIndex("by_parent_message_id", (q) =>
+        q.eq("parentMessageId", args.id),
+      )
       .collect();
 
     for (const reply of replies) {
@@ -525,7 +548,7 @@ export const get = query({
         q
           .eq("channelId", args.channelId)
           .eq("parentMessageId", args.parentMessageId)
-          .eq("conversationId", conversationId)
+          .eq("conversationId", conversationId),
       )
       .order("desc")
       .paginate(args.paginationOpts);
@@ -562,12 +585,12 @@ export const get = query({
             const dedupedReactions = reactionsWithCounts.reduce(
               (acc, reaction) => {
                 const existingReaction = acc.find(
-                  (r) => r.value === reaction.value
+                  (r) => r.value === reaction.value,
                 );
 
                 if (existingReaction) {
                   existingReaction.memberIds = Array.from(
-                    new Set([...existingReaction.memberIds, reaction.memberId])
+                    new Set([...existingReaction.memberIds, reaction.memberId]),
                   );
                 } else {
                   acc.push({ ...reaction, memberIds: [reaction.memberId] });
@@ -577,11 +600,11 @@ export const get = query({
               [] as (Doc<"reactions"> & {
                 count: number;
                 memberIds: Id<"members">[];
-              })[]
+              })[],
             );
 
             const reactionsWithoutMemberId = dedupedReactions.map(
-              ({ memberId, ...rest }) => rest
+              ({ memberId, ...rest }) => rest,
             );
 
             return {
@@ -595,7 +618,7 @@ export const get = query({
               threadTimestamp: thread.timeStamp,
               threadName: thread.name,
             };
-          })
+          }),
         )
       ).filter((message) => message !== null),
     };
@@ -646,7 +669,7 @@ export const getById = query({
 
         if (existingReaction) {
           existingReaction.memberIds = Array.from(
-            new Set([...existingReaction.memberIds, reaction.memberId])
+            new Set([...existingReaction.memberIds, reaction.memberId]),
           );
         } else {
           acc.push({ ...reaction, memberIds: [reaction.memberId] });
@@ -656,11 +679,11 @@ export const getById = query({
       [] as (Doc<"reactions"> & {
         count: number;
         memberIds: Id<"members">[];
-      })[]
+      })[],
     );
 
     const reactionsWithoutMemberId = dedupedReactions.map(
-      ({ memberId, ...rest }) => rest
+      ({ memberId, ...rest }) => rest,
     );
 
     return {
@@ -765,7 +788,7 @@ async function resolveWorkspaceId(
     channelId?: Id<"channels">;
     conversationId?: Id<"conversations">;
     parentMessageId?: Id<"messages">;
-  }
+  },
 ) {
   if (args.channelId) {
     const channel = await ctx.db.get(args.channelId);

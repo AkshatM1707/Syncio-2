@@ -13,7 +13,7 @@ export const useGetReplies = ({ parentMessageId }: UseGetRepliesProps) => {
   const { isAuthenticated } = useConvexAuth();
   const data = useQuery(
     api.messages.listReplies,
-    isAuthenticated && parentMessageId ? { parentMessageId } : "skip"
+    isAuthenticated && parentMessageId ? { parentMessageId } : "skip",
   );
   const isLoading = parentMessageId !== null && data === undefined;
 

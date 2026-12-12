@@ -14,7 +14,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
-import { Loader2, MoreVertical, ShieldAlert, Trash, ShieldCheck } from "lucide-react";
+import {
+  Loader2,
+  MoreVertical,
+  ShieldAlert,
+  Trash,
+  ShieldCheck,
+} from "lucide-react";
 import { memberDisplayName } from "@/features/auth/lib/profile";
 import { useState } from "react";
 import { Id } from "../../../../../convex/_generated/dataModel";
@@ -29,13 +35,19 @@ import {
 
 export default function MembersPage() {
   const workspaceId = useWorkspaceId();
-  const { data: members, isLoading: loadingMembers } = useGetMembers({ workspaceId });
-  const { data: currentMember, isLoading: loadingCurrentMember } = useCurrentMember({ workspaceId });
+  const { data: members, isLoading: loadingMembers } = useGetMembers({
+    workspaceId,
+  });
+  const { data: currentMember, isLoading: loadingCurrentMember } =
+    useCurrentMember({ workspaceId });
 
-  const { mutate: updateRole, isPending: isUpdatingRole } = useUpdateMemberRole();
+  const { mutate: updateRole, isPending: isUpdatingRole } =
+    useUpdateMemberRole();
   const { mutate: removeMember, isPending: isRemoving } = useRemoveMember();
 
-  const [memberToRemove, setMemberToRemove] = useState<Id<"members"> | null>(null);
+  const [memberToRemove, setMemberToRemove] = useState<Id<"members"> | null>(
+    null,
+  );
 
   if (loadingMembers || loadingCurrentMember) {
     return (
@@ -47,17 +59,22 @@ export default function MembersPage() {
 
   const isAdmin = currentMember?.role === "admin";
 
-  const handleUpdateRole = (memberId: Id<"members">, role: "admin" | "member") => {
+  const handleUpdateRole = (
+    memberId: Id<"members">,
+    role: "admin" | "member",
+  ) => {
     void updateRole(
       { id: memberId, role },
       {
         onSuccess() {
-          toast.success(role === "admin" ? "Promoted to admin" : "Changed to member");
+          toast.success(
+            role === "admin" ? "Promoted to admin" : "Changed to member",
+          );
         },
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
@@ -73,14 +90,14 @@ export default function MembersPage() {
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 
   return (
     <div className="p-6 h-full flex flex-col">
       <h1 className="text-2xl font-bold mb-4">Workspace Members</h1>
-      
+
       <div className="flex-1 overflow-y-auto">
         <div className="space-y-4">
           {members?.map((member) => (
@@ -90,12 +107,17 @@ export default function MembersPage() {
             >
               <div className="flex items-center gap-3">
                 <Avatar className="size-10">
-                  <AvatarImage src={member.user?.imageUrl} alt={memberDisplayName(member.user?.name)} />
+                  <AvatarImage
+                    src={member.user?.imageUrl}
+                    alt={memberDisplayName(member.user?.name)}
+                  />
                   <AvatarFallback className="bg-sky-500 text-white">
-                    {memberDisplayName(member.user?.name).charAt(0).toUpperCase()}
+                    {memberDisplayName(member.user?.name)
+                      .charAt(0)
+                      .toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                
+
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
                     <p className="font-semibold text-sm">
@@ -131,11 +153,13 @@ export default function MembersPage() {
                       onClick={() =>
                         handleUpdateRole(
                           member._id,
-                          member.role === "admin" ? "member" : "admin"
+                          member.role === "admin" ? "member" : "admin",
                         )
                       }
                     >
-                      {member.role === "admin" ? "Demote to Member" : "Promote to Admin"}
+                      {member.role === "admin"
+                        ? "Demote to Member"
+                        : "Promote to Admin"}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       disabled={isUpdatingRole || isRemoving}
@@ -153,19 +177,27 @@ export default function MembersPage() {
         </div>
       </div>
 
-      <Dialog open={!!memberToRemove} onOpenChange={(open) => !open && setMemberToRemove(null)}>
+      <Dialog
+        open={!!memberToRemove}
+        onOpenChange={(open) => !open && setMemberToRemove(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Remove Member</DialogTitle>
             <DialogDescription>
-              Are you sure you want to remove this member from the workspace? This action cannot be undone.
+              Are you sure you want to remove this member from the workspace?
+              This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setMemberToRemove(null)}>
               Cancel
             </Button>
-            <Button variant="destructive" disabled={isRemoving} onClick={handleRemove}>
+            <Button
+              variant="destructive"
+              disabled={isRemoving}
+              onClick={handleRemove}
+            >
               {isRemoving ? "Removing..." : "Remove Member"}
             </Button>
           </DialogFooter>

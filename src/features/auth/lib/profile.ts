@@ -26,7 +26,7 @@ export function displayNameFromClerkUser(user: ClerkNameSource) {
     ?.map((account) =>
       [cleanNamePart(account.firstName), cleanNamePart(account.lastName)]
         .filter(Boolean)
-        .join(" ")
+        .join(" "),
     )
     .find(Boolean);
   if (fromExternalAccount) return fromExternalAccount;
@@ -37,7 +37,9 @@ export function displayNameFromClerkUser(user: ClerkNameSource) {
   const username = cleanNamePart(user.username);
   if (username) return username;
 
-  const emailName = user.primaryEmailAddress?.emailAddress.split("@")[0]?.trim();
+  const emailName = user.primaryEmailAddress?.emailAddress
+    .split("@")[0]
+    ?.trim();
   if (emailName) return emailName;
 
   return "Member";

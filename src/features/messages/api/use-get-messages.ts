@@ -20,12 +20,12 @@ export const useGetMessages = ({
   const channel = usePaginatedQuery(
     api.messages.list,
     isAuthenticated && channelId ? { channelId } : "skip",
-    { initialNumItems: MESSAGE_BATCH_SIZE }
+    { initialNumItems: MESSAGE_BATCH_SIZE },
   );
   const conversation = usePaginatedQuery(
     api.messages.listByConversation,
     isAuthenticated && conversationId ? { conversationId } : "skip",
-    { initialNumItems: MESSAGE_BATCH_SIZE }
+    { initialNumItems: MESSAGE_BATCH_SIZE },
   );
 
   return conversationId ? conversation : channel;

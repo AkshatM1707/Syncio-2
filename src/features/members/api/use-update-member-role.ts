@@ -52,7 +52,7 @@ export const useUpdateMemberRole = () => {
         options?.onSettled?.();
       }
     },
-    [mutation]
+    [mutation],
   );
 
   return {

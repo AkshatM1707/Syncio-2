@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { SendHorizonal, X } from "lucide-react";
 
-import { plainTextFromHtml, removeDraft, useDrafts } from "@/features/messages/lib/drafts";
+import {
+  plainTextFromHtml,
+  removeDraft,
+  useDrafts,
+} from "@/features/messages/lib/drafts";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 
 function formatWhen(timestamp: number) {
@@ -73,9 +77,12 @@ const DraftsPage = () => {
         ) : (
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
             <SendHorizonal className="size-10 text-[#616061]" />
-            <p className="mt-3 text-base font-semibold text-[#1d1c1d]">No drafts</p>
+            <p className="mt-3 text-base font-semibold text-[#1d1c1d]">
+              No drafts
+            </p>
             <p className="mt-1 max-w-sm text-sm text-[#616061]">
-              Unsent messages from any channel or conversation show up here. Open one to finish it in the editor.
+              Unsent messages from any channel or conversation show up here.
+              Open one to finish it in the editor.
             </p>
           </div>
         )}

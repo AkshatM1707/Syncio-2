@@ -16,7 +16,11 @@ import {
 } from "lucide-react";
 
 import { Hint } from "@/components/hint";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const emojiData = data as EmojiMartData;
@@ -69,7 +73,9 @@ export const EmojiPopover = ({
     const trimmed = query.trim().toLowerCase();
 
     if (!trimmed) {
-      const category = emojiData.categories.find((item) => item.id === categoryId);
+      const category = emojiData.categories.find(
+        (item) => item.id === categoryId,
+      );
       return (category?.emojis ?? [])
         .map(toOption)
         .filter((emoji): emoji is EmojiOption => emoji !== null);
@@ -81,7 +87,9 @@ export const EmojiPopover = ({
         if (!emoji) return false;
         if (emoji.name.toLowerCase().includes(trimmed)) return true;
         const source = emojiData.emojis[emoji.id];
-        return source.keywords.some((keyword) => keyword.toLowerCase().includes(trimmed));
+        return source.keywords.some((keyword) =>
+          keyword.toLowerCase().includes(trimmed),
+        );
       });
   }, [categoryId, query]);
 
@@ -150,7 +158,7 @@ export const EmojiPopover = ({
                   onClick={() => setCategoryId(category.id)}
                   className={cn(
                     "flex size-7 items-center justify-center rounded-md text-[#616061] hover:bg-[#e8e8e8]",
-                    selected && "bg-[#e8e8e8] text-[#1264a3]"
+                    selected && "bg-[#e8e8e8] text-[#1264a3]",
                   )}
                 >
                   <Icon className="size-4" />
@@ -161,7 +169,9 @@ export const EmojiPopover = ({
         )}
         <div ref={listRef} className="max-h-56 overflow-y-auto">
           {emojis.length === 0 ? (
-            <p className="px-1 py-6 text-center text-sm text-[#8b8b8b]">No emoji found</p>
+            <p className="px-1 py-6 text-center text-sm text-[#8b8b8b]">
+              No emoji found
+            </p>
           ) : (
             <div className="grid grid-cols-8">
               {emojis.map((emoji) => (

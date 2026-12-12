@@ -37,10 +37,15 @@ const MemberPageContent = () => {
   const workspaceId = useWorkspaceId();
   const memberId = useMemberId();
   const { parentMessageId, openThread, closeThread } = useThreadPanel(memberId);
-  const { data: member, isLoading: memberLoading } = useGetMember({ id: memberId });
+  const { data: member, isLoading: memberLoading } = useGetMember({
+    id: memberId,
+  });
   const { mutate: getOrCreateConversation } = useCreateOrGetConversation();
-  const [conversationId, setConversationId] = useState<Id<"conversations"> | null>(null);
-  const [profileMemberId, setProfileMemberId] = useState<Id<"members"> | null>(null);
+  const [conversationId, setConversationId] =
+    useState<Id<"conversations"> | null>(null);
+  const [profileMemberId, setProfileMemberId] = useState<Id<"members"> | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,7 +68,11 @@ const MemberPageContent = () => {
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Could not open this conversation");
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Could not open this conversation",
+        );
       });
 
     return () => {

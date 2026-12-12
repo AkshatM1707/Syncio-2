@@ -15,7 +15,7 @@ export const useGetWorkspaceInfo = ({
   const id = workspaceId.trim();
   const data = useQuery(
     api.workspaces.getInfo,
-    isAuthenticated && id ? { workspaceId: id } : "skip"
+    isAuthenticated && id ? { workspaceId: id } : "skip",
   );
   const isLoading = isAuthenticated && id ? data === undefined : false;
 

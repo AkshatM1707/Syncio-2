@@ -46,7 +46,7 @@ export const PreferencesModal = () => {
         onError(error) {
           toast.error(error.message);
         },
-      }
+      },
     );
   };
 

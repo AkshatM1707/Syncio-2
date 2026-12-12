@@ -72,9 +72,12 @@ function ChannelHero({
       <h2 className="text-2xl font-bold text-[#1d1c1d]">#{channelName}</h2>
       <p className="mt-1 text-sm text-[#616061]">
         This channel was created on{" "}
-        <span className="font-bold text-[#1d1c1d]">{formatCreatedOn(createdAt)}</span>
+        <span className="font-bold text-[#1d1c1d]">
+          {formatCreatedOn(createdAt)}
+        </span>
         . This is the beginning of the{" "}
-        <span className="font-bold text-[#1d1c1d]">#{channelName}</span> channel.
+        <span className="font-bold text-[#1d1c1d]">#{channelName}</span>{" "}
+        channel.
       </p>
     </div>
   );
@@ -157,7 +160,8 @@ export const MessageList = ({
       newestChanged &&
       currentMember !== undefined &&
       newest?.memberId === currentMember?._id;
-    const heightDelta = container.scrollHeight - previousScrollHeightRef.current;
+    const heightDelta =
+      container.scrollHeight - previousScrollHeightRef.current;
 
     if (
       !stickToBottomRef.current &&
@@ -195,7 +199,11 @@ export const MessageList = ({
       container.scrollHeight - container.scrollTop - container.clientHeight;
     stickToBottomRef.current = distanceFromBottom < 80;
 
-    if (container.scrollTop < 80 && status === "CanLoadMore" && !stickToBottomRef.current) {
+    if (
+      container.scrollTop < 80 &&
+      status === "CanLoadMore" &&
+      !stickToBottomRef.current
+    ) {
       loadMore(MESSAGE_BATCH_SIZE);
     }
   };
@@ -219,7 +227,10 @@ export const MessageList = ({
           {conversationId ? (
             <ConversationHero name={channelName} imageUrl={memberImageUrl} />
           ) : (
-            <ChannelHero channelName={channelName} createdAt={channelCreatedAt} />
+            <ChannelHero
+              channelName={channelName}
+              createdAt={channelCreatedAt}
+            />
           )}
         </div>
       ) : (
@@ -233,18 +244,23 @@ export const MessageList = ({
             conversationId ? (
               <ConversationHero name={channelName} imageUrl={memberImageUrl} />
             ) : (
-              <ChannelHero channelName={channelName} createdAt={channelCreatedAt} />
+              <ChannelHero
+                channelName={channelName}
+                createdAt={channelCreatedAt}
+              />
             )
           ) : null}
           {items.map((message, index) => {
             const previous = items[index - 1];
             const showDay =
-              !previous || !isSameDay(previous._creationTime, message._creationTime);
+              !previous ||
+              !isSameDay(previous._creationTime, message._creationTime);
             const compact =
               !!previous &&
               !showDay &&
               previous.memberId === message.memberId &&
-              message._creationTime - previous._creationTime < COMPACT_WINDOW_MS;
+              message._creationTime - previous._creationTime <
+                COMPACT_WINDOW_MS;
             return (
               <div key={message._id}>
                 {showDay ? (
@@ -259,7 +275,9 @@ export const MessageList = ({
                 <Message
                   message={message}
                   compact={compact}
-                  isAuthor={!!currentMember && message.memberId === currentMember._id}
+                  isAuthor={
+                    !!currentMember && message.memberId === currentMember._id
+                  }
                   currentMemberId={currentMember?._id}
                   onThread={onOpenThread}
                   onOpenProfile={onOpenProfile}
