@@ -5,10 +5,7 @@ import SignInPage from "@/components/auth/SignIn";
 import ForgotPassword from "@/components/auth/ForgetPassword";
 import Image from "next/image";
 import logo from "../../../../../public/logo.svg";
-import { useTheme } from "next-themes";
-
 function Page() {
-  const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [isForget, setForgetState] = useState(false);
 

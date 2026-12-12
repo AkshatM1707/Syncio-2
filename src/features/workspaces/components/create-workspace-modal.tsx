@@ -15,10 +15,6 @@ import { useCreateWorkspace } from "../api/use-create-workspace";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-interface CreateWorkspaceModalState {
-  open: boolean;
-  setOpen: (newOpen: boolean) => void;
-}
 
 export const CreateWorkspaceModal = () => {
   const router = useRouter();

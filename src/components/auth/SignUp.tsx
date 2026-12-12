@@ -4,7 +4,7 @@ import * as SignUp from "@clerk/elements/sign-up";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { RiLoader5Line } from "react-icons/ri";
-import { FaFacebook, FaGithub, FaGoogle } from "react-icons/fa";
+import { FaGithub, FaGoogle } from "react-icons/fa";
 import React from "react";
 import {
   Card,

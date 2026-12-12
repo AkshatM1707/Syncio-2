@@ -12,6 +12,14 @@ function normalizeBody(body: string) {
   return EMPTY_BODIES.has(trimmed) ? "" : trimmed;
 }
 
+function omitMemberId<T extends { memberId: Id<"members"> }>(reaction: T) {
+  const rest = { ...reaction } as Omit<T, "memberId"> & {
+    memberId?: Id<"members">;
+  };
+  delete rest.memberId;
+  return rest;
+}
+
 const populateThread = async (ctx: QueryCtx, messageId: Id<"messages">) => {
   const messages = await ctx.db
     .query("messages")
@@ -603,8 +611,8 @@ export const get = query({
               })[],
             );
 
-            const reactionsWithoutMemberId = dedupedReactions.map(
-              ({ memberId, ...rest }) => rest,
+            const reactionsWithoutMemberId = dedupedReactions.map((reaction) =>
+              omitMemberId(reaction),
             );
 
             return {
@@ -682,8 +690,8 @@ export const getById = query({
       })[],
     );
 
-    const reactionsWithoutMemberId = dedupedReactions.map(
-      ({ memberId, ...rest }) => rest,
+    const reactionsWithoutMemberId = dedupedReactions.map((reaction) =>
+      omitMemberId(reaction),
     );
 
     return {

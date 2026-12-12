@@ -6,7 +6,6 @@ import {
   AuthLoading,
   Authenticated,
   ConvexReactClient,
-  Unauthenticated,
 } from "convex/react";
 import { Loading } from "../components/auth/loading";
 import { SyncCurrentUser } from "@/features/auth/components/sync-current-user";

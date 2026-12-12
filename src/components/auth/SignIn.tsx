@@ -5,9 +5,6 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import React from "react";
 import { FaGithub, FaGoogle } from "react-icons/fa";
-import Image from "next/image";
-
-import { useTheme } from "next-themes";
 import {
   Card,
   CardContent,

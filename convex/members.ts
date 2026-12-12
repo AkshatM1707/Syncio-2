@@ -1,12 +1,12 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 
-const getUserId = async (ctx: any) => {
+const getUserId = async (ctx: QueryCtx | MutationCtx) => {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) return null;
   const user = await ctx.db
     .query("users")
-    .withIndex("byExternalId", (q: any) => q.eq("externalId", identity.subject))
+    .withIndex("byExternalId", (q) => q.eq("externalId", identity.subject))
     .unique();
   return user ? user._id : null;
 };

@@ -7,8 +7,6 @@ import React, { useState } from "react";
 import { useAuth, useSignIn } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { RiLoader5Line } from "react-icons/ri";
-import Image from "next/image";
-import { useTheme } from "next-themes";
 import { toast } from "react-toastify";
 import {
   Form,
@@ -32,47 +30,18 @@ const formSchema = z.object({
   email: z.string().email("This is not a valid email address"),
 });
 
-const resetSchema = z
-  .object({
-    code: z.string().min(6, "Code should be at least 6 numericals"),
-
-    password: z.string().min(8, "Password should be at least 8 characters"),
-    confirmPassword: z.string().min(8),
-  })
-  .superRefine(({ confirmPassword, password }, ctx) => {
-    if (confirmPassword !== password) {
-      ctx.addIssue({
-        code: "custom",
-        message: "The passwords did not match",
-        path: ["confirmPassword"],
-      });
-    }
-  });
-
 export default function ProfileForm({ onToggle }: { onToggle: () => void }) {
-  const { theme } = useTheme();
-
   const router = useRouter();
   const { isSignedIn } = useAuth();
   const { isLoaded, signIn } = useSignIn();
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState("");
-  const [secondFactor, setSecondFactor] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
-    },
-  });
-
-  const resetForm = useForm<z.infer<typeof resetSchema>>({
-    resolver: zodResolver(resetSchema),
-    defaultValues: {
-      code: "",
-      password: "",
-      confirmPassword: "",
     },
   });
 
@@ -110,37 +79,6 @@ export default function ProfileForm({ onToggle }: { onToggle: () => void }) {
     }
   }
 
-  async function onReset(values: z.infer<typeof resetSchema>) {
-    const { code, password } = values;
-    try {
-      setIsLoading(true);
-
-      const result = await signIn?.attemptFirstFactor({
-        strategy: "reset_password_email_code",
-        code,
-        password,
-      });
-
-      if (result?.status === "needs_second_factor") {
-        setSecondFactor(true);
-        setError("Two-factor authentication is required.");
-      } else if (result?.status === "complete") {
-        toast("Password reset was successful and logged in successfully");
-        router.push("/");
-        setError("");
-        resetForm.reset();
-      }
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("An unknown error occurred");
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   return (
     <div className="grid w-full grow items-center px-4 sm:justify-center">
       <Card className="w-full sm:w-96 shadow-none border-none max-sm:p-0 max-sm:w-[90%]">
@@ -161,7 +99,7 @@ export default function ProfileForm({ onToggle }: { onToggle: () => void }) {
               <FormField
                 control={form.control}
                 name="email"
-                render={({ field }: { field: any }) => (
+                render={({ field }) => (
                   <FormItem className="max-sm:space-y-1">
                     <FormLabel className="text-sm">
                       Email for Password Retrieval

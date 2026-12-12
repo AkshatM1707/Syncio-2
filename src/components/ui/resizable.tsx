@@ -15,10 +15,11 @@ type ResizablePanelGroupProps = ResizablePrimitive.GroupProps & {
 function ResizablePanelGroup({
   className,
   direction,
-  autoSaveId: _autoSaveId,
   orientation,
   ...props
 }: ResizablePanelGroupProps) {
+  delete props.autoSaveId;
+
   return (
     <ResizablePrimitive.Group
       data-slot="resizable-panel-group"

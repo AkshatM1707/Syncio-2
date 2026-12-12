@@ -42,11 +42,3 @@ function Content() {
     </div>
   );
 }
-
-function RedirectToAuth({ router }: { router: ReturnType<typeof useRouter> }) {
-  useEffect(() => {
-    router.replace("/auth");
-  }, [router]);
-
-  return null;
-}
