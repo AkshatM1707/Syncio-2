@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import type { EditorValue } from "@/components/editor";
 import { useCreateMessage } from "@/features/messages/api/use-create-message";
+import { useComposerDraft } from "@/features/messages/lib/drafts";
 import { useChannelId } from "@/hooks/use-channel-id";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { api } from "../../../../../../convex/_generated/api";
@@ -24,14 +25,29 @@ const Editor = dynamic(() => import("@/components/editor"), {
 interface ChatInputProps {
   placeholder: string;
   conversationId?: Id<"conversations">;
+  draftKey: string;
+  draftLabel: string;
+  draftHref: string;
 }
 
-export const ChatInput = ({ placeholder, conversationId }: ChatInputProps) => {
+export const ChatInput = ({
+  placeholder,
+  conversationId,
+  draftKey,
+  draftLabel,
+  draftHref,
+}: ChatInputProps) => {
   const workspaceId = useWorkspaceId();
   const channelId = useChannelId();
   const { mutate: createMessage, isPending } = useCreateMessage();
   const generateUploadUrl = useMutation(api.upload.generateUploadUrl);
   const [isUploading, setIsUploading] = useState(false);
+  const { ready, initialHtml, onChange } = useComposerDraft({
+    id: draftKey,
+    workspaceId,
+    label: draftLabel,
+    href: draftHref,
+  });
 
   const uploadImage = async (file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -78,13 +94,19 @@ export const ChatInput = ({ placeholder, conversationId }: ChatInputProps) => {
 
   return (
     <footer className="shrink-0 px-5 pb-4">
-      <Editor
-        key={conversationId ?? placeholder}
-        variant="create"
-        placeholder={placeholder}
-        disabled={isPending || isUploading}
-        onSubmit={handleSubmit}
-      />
+      {ready ? (
+        <Editor
+          key={draftKey}
+          variant="create"
+          placeholder={placeholder}
+          defaultHtml={initialHtml}
+          disabled={isPending || isUploading}
+          onSubmit={handleSubmit}
+          onChange={onChange}
+        />
+      ) : (
+        <div className="h-[136px] rounded-md border border-[#d6d6d6] bg-white" />
+      )}
     </footer>
   );
 };

@@ -28,6 +28,7 @@ export interface EditorProps {
   innerRef?: MutableRefObject<Quill | null>;
   variant?: "create" | "update";
   allowEmpty?: boolean;
+  onChange?: (value: { body: string; isEmpty: boolean }) => void;
 }
 
 const Editor = ({
@@ -40,11 +41,13 @@ const Editor = ({
   innerRef,
   variant = "create",
   allowEmpty = false,
+  onChange,
 }: EditorProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const quillRef = useRef<Quill | null>(null);
   const imageElementRef = useRef<HTMLInputElement>(null);
   const onSubmitRef = useRef(onSubmit);
+  const onChangeRef = useRef(onChange);
   const innerRefProp = useRef(innerRef);
   const submittingRef = useRef(false);
   const placeholderRef = useRef(placeholder);
@@ -65,6 +68,7 @@ const Editor = ({
   allowEmptyRef.current = allowEmpty;
   variantRef.current = variant;
   onSubmitRef.current = onSubmit;
+  onChangeRef.current = onChange;
   innerRefProp.current = innerRef;
   imageRef.current = image;
 
@@ -164,7 +168,9 @@ const Editor = ({
     if (submitBinding) enterBindings.unshift(submitBinding);
 
     quill.on("text-change", () => {
-      setIsEmpty(quill.getText().replace(/\n$/, "").trim().length === 0);
+      const empty = quill.getText().replace(/\n$/, "").trim().length === 0;
+      setIsEmpty(empty);
+      onChangeRef.current?.({ body: quill.root.innerHTML, isEmpty: empty });
     });
 
     const frame = requestAnimationFrame(() => {

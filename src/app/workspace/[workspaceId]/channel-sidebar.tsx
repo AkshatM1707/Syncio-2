@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useToggle } from "react-use";
 import { useUser } from "@clerk/nextjs";
 import { ChevronDown, Hash, Loader2, MessageSquareText, Plus, SendHorizonal } from "lucide-react";
@@ -30,6 +30,7 @@ import { useCurrentMember } from "@/features/members/api/use-current-member";
 import { useInviteModal } from "@/features/workspaces/store/use-invite-modal";
 import { Hint } from "@/components/hint";
 import { memberDisplayName } from "@/features/auth/lib/profile";
+import { useDrafts } from "@/features/messages/lib/drafts";
 import { WorkspaceHeader } from "./workspace-header";
 import { cn } from "@/lib/utils";
 
@@ -40,8 +41,12 @@ export const ChannelSidebar = () => {
   const memberId = useMemberId();
   const { user } = useUser();
 
+  const pathname = usePathname();
   const threadsHref = `/workspace/${workspaceId}/threads`;
   const draftsHref = `/workspace/${workspaceId}/drafts`;
+  const drafts = useDrafts(workspaceId);
+  const threadsActive = pathname === threadsHref;
+  const draftsActive = pathname === draftsHref;
 
   const { data: workspace } = useGetWorkspace({
     id: workspaceId,
@@ -97,17 +102,36 @@ export const ChannelSidebar = () => {
         <nav className="mb-3 space-y-0.5">
           <Link
             href={threadsHref}
-            className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] text-white/90 transition-colors hover:bg-white/10"
+            className={cn(
+              "flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] transition-colors",
+              threadsActive
+                ? "bg-[#1164A3] font-medium text-white"
+                : "text-white/90 hover:bg-white/10"
+            )}
           >
-            <MessageSquareText className="size-4 shrink-0 text-white/60" />
+            <MessageSquareText
+              className={cn("size-4 shrink-0", threadsActive ? "text-white" : "text-white/60")}
+            />
             <span className="truncate">Threads</span>
           </Link>
           <Link
             href={draftsHref}
-            className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] text-white/90 transition-colors hover:bg-white/10"
+            className={cn(
+              "flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] transition-colors",
+              draftsActive
+                ? "bg-[#1164A3] font-medium text-white"
+                : "text-white/90 hover:bg-white/10"
+            )}
           >
-            <SendHorizonal className="size-4 shrink-0 text-white/60" />
+            <SendHorizonal
+              className={cn("size-4 shrink-0", draftsActive ? "text-white" : "text-white/60")}
+            />
             <span className="truncate">Drafts and sent</span>
+            {drafts.length > 0 ? (
+              <span className="ml-auto shrink-0 rounded-full bg-white/20 px-1.5 text-xs leading-5">
+                {drafts.length}
+              </span>
+            ) : null}
           </Link>
         </nav>
 

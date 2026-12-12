@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
@@ -8,6 +8,7 @@ import { memberDisplayName } from "@/features/auth/lib/profile";
 import { useCreateOrGetConversation } from "@/features/conversations/api/use-create-or-get-conversation";
 import { useGetMember } from "@/features/members/api/use-get-member";
 import { useMemberId } from "@/hooks/use-member-id";
+import { useThreadPanel } from "@/hooks/use-thread-panel";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { Id } from "../../../../../../convex/_generated/dataModel";
 
@@ -18,13 +19,27 @@ import { Thread } from "../../channel/[channelId]/thread";
 import { ConversationHeader } from "./header";
 
 const MemberPage = () => {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-full items-center justify-center">
+          <Loader2 className="size-6 animate-spin text-muted-foreground" />
+        </div>
+      }
+    >
+      <MemberPageContent />
+    </Suspense>
+  );
+};
+
+const MemberPageContent = () => {
   const router = useRouter();
   const workspaceId = useWorkspaceId();
   const memberId = useMemberId();
+  const { parentMessageId, openThread, closeThread } = useThreadPanel(memberId);
   const { data: member, isLoading: memberLoading } = useGetMember({ id: memberId });
   const { mutate: getOrCreateConversation } = useCreateOrGetConversation();
   const [conversationId, setConversationId] = useState<Id<"conversations"> | null>(null);
-  const [parentMessageId, setParentMessageId] = useState<Id<"messages"> | null>(null);
   const [profileMemberId, setProfileMemberId] = useState<Id<"members"> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,7 +54,6 @@ const MemberPage = () => {
 
     let cancelled = false;
     setConversationId(null);
-    setParentMessageId(null);
     setProfileMemberId(null);
     setError(null);
 
@@ -77,13 +91,13 @@ const MemberPage = () => {
 
   const name = memberDisplayName(member.user.name);
 
-  const openThread = (messageId: Id<"messages">) => {
+  const handleOpenThread = (messageId: Id<"messages">) => {
     setProfileMemberId(null);
-    setParentMessageId(messageId);
+    openThread(messageId);
   };
 
   const openProfile = (id: Id<"members">) => {
-    setParentMessageId(null);
+    closeThread();
     setProfileMemberId(id);
   };
 
@@ -101,19 +115,26 @@ const MemberPage = () => {
             channelName={name}
             channelCreatedAt={member._creationTime}
             memberImageUrl={member.user.imageUrl}
-            onOpenThread={openThread}
+            onOpenThread={handleOpenThread}
             onOpenProfile={openProfile}
           />
         ) : null}
         <ChatInput
+          key={memberId}
           placeholder={`Message ${name}`}
           conversationId={conversationId ?? undefined}
+          draftKey={`dm:${workspaceId}:${memberId}`}
+          draftLabel={name}
+          draftHref={`/workspace/${workspaceId}/member/${memberId}`}
         />
       </div>
       {parentMessageId ? (
         <Thread
+          key={parentMessageId}
           messageId={parentMessageId}
-          onClose={() => setParentMessageId(null)}
+          draftLabel={`Thread with ${name}`}
+          draftHref={`/workspace/${workspaceId}/member/${memberId}?thread=${parentMessageId}`}
+          onClose={closeThread}
           onOpenProfile={openProfile}
         />
       ) : profileMemberId ? (

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import type { EditorValue } from "@/components/editor";
 import { useCreateMessage } from "@/features/messages/api/use-create-message";
+import { useComposerDraft } from "@/features/messages/lib/drafts";
 import { useGetMessage } from "@/features/messages/api/use-get-message";
 import { useGetReplies } from "@/features/messages/api/use-get-replies";
 import { useCurrentMember } from "@/features/members/api/use-current-member";
@@ -30,6 +31,8 @@ const Editor = dynamic(() => import("@/components/editor"), {
 
 interface ThreadProps {
   messageId: Id<"messages">;
+  draftLabel: string;
+  draftHref: string;
   onClose: () => void;
   onOpenProfile: (memberId: Id<"members">) => void;
 }
@@ -44,9 +47,21 @@ function isSameDay(left: number, right: number) {
   );
 }
 
-export const Thread = ({ messageId, onClose, onOpenProfile }: ThreadProps) => {
+export const Thread = ({
+  messageId,
+  draftLabel,
+  draftHref,
+  onClose,
+  onOpenProfile,
+}: ThreadProps) => {
   const workspaceId = useWorkspaceId();
   const channelId = useChannelId();
+  const { ready, initialHtml, onChange } = useComposerDraft({
+    id: `thread:${workspaceId}:${messageId}`,
+    workspaceId,
+    label: draftLabel,
+    href: draftHref,
+  });
   const { data: message, isLoading } = useGetMessage({ id: messageId });
   const { data: replies, isLoading: repliesLoading } = useGetReplies({
     parentMessageId: messageId,
@@ -175,12 +190,18 @@ export const Thread = ({ messageId, onClose, onOpenProfile }: ThreadProps) => {
         )}
       </div>
       <footer className="shrink-0 px-3 pt-2 pb-3">
-        <Editor
-          variant="create"
-          placeholder="Reply…"
-          disabled={isPending || isUploading || !message}
-          onSubmit={handleSubmit}
-        />
+        {ready ? (
+          <Editor
+            variant="create"
+            placeholder="Reply…"
+            defaultHtml={initialHtml}
+            disabled={isPending || isUploading || !message}
+            onSubmit={handleSubmit}
+            onChange={onChange}
+          />
+        ) : (
+          <div className="h-[136px] rounded-md border border-[#d6d6d6] bg-white" />
+        )}
       </footer>
     </aside>
   );

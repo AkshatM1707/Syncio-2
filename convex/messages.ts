@@ -253,6 +253,115 @@ export const getOne = query({
   },
 });
 
+export const listThreads = query({
+  args: { workspaceId: v.id("workspaces") },
+  handler: async (ctx, args) => {
+    const user = await getCurrentUser(ctx);
+    if (!user) return [];
+
+    const member = await getMember(ctx, args.workspaceId, user._id);
+    if (!member) return [];
+
+    const messages = await ctx.db
+      .query("messages")
+      .withIndex("by_workspace_id", (q) => q.eq("workspaceId", args.workspaceId))
+      .collect();
+
+    const repliesByParent = new Map<
+      Id<"messages">,
+      { count: number; latest: Doc<"messages"> }
+    >();
+
+    for (const message of messages) {
+      if (!message.parentMessageId) continue;
+      const existing = repliesByParent.get(message.parentMessageId);
+      if (!existing) {
+        repliesByParent.set(message.parentMessageId, {
+          count: 1,
+          latest: message,
+        });
+      } else {
+        existing.count += 1;
+        if (message._creationTime > existing.latest._creationTime) {
+          existing.latest = message;
+        }
+      }
+    }
+
+    const threads = [];
+
+    for (const [parentId, meta] of repliesByParent) {
+      const parent = await ctx.db.get(parentId);
+      if (!parent || parent.workspaceId !== args.workspaceId || parent.parentMessageId) {
+        continue;
+      }
+
+      let channelId: Id<"channels"> | null = null;
+      let otherMemberId: Id<"members"> | null = null;
+      let locationLabel = "";
+      let locationImageUrl: string | null = null;
+
+      if (parent.channelId) {
+        const channel = await ctx.db.get(parent.channelId);
+        if (!channel || channel.workspaceId !== args.workspaceId) continue;
+        channelId = channel._id;
+        locationLabel = channel.name;
+      } else if (parent.conversationId) {
+        const conversation = await ctx.db.get(parent.conversationId);
+        if (!conversation || conversation.workspaceId !== args.workspaceId) continue;
+        const isParticipant =
+          conversation.memberOneId === member._id ||
+          conversation.memberTwoId === member._id;
+        if (!isParticipant) continue;
+
+        const otherId =
+          conversation.memberOneId === member._id
+            ? conversation.memberTwoId
+            : conversation.memberOneId;
+        const otherMember = await populateMember(ctx, otherId);
+        const otherUser = otherMember
+          ? await populateUser(ctx, otherMember.userId)
+          : null;
+        otherMemberId = otherId;
+        locationLabel = otherUser?.name ?? "Direct message";
+        locationImageUrl = otherUser?.imageUrl ?? null;
+      } else {
+        continue;
+      }
+
+      const authorMember = await populateMember(ctx, parent.memberId);
+      const author = authorMember
+        ? await populateUser(ctx, authorMember.userId)
+        : null;
+      const latestMember = await populateMember(ctx, meta.latest.memberId);
+      const latestUser = latestMember
+        ? await populateUser(ctx, latestMember.userId)
+        : null;
+      const image = parent.image ? await ctx.storage.getUrl(parent.image) : null;
+
+      threads.push({
+        _id: parent._id,
+        body: parent.body,
+        image,
+        channelId,
+        otherMemberId,
+        locationLabel,
+        locationImageUrl,
+        user: {
+          name: author?.name ?? "Member",
+          imageUrl: author?.imageUrl,
+        },
+        threadCount: meta.count,
+        threadName: latestUser?.name ?? "",
+        threadTimestamp: meta.latest._creationTime,
+      });
+    }
+
+    threads.sort((a, b) => b.threadTimestamp - a.threadTimestamp);
+    return threads;
+  },
+});
+
 export const listReplies = query({
   args: { parentMessageId: v.id("messages") },
   handler: async (ctx, args) => {

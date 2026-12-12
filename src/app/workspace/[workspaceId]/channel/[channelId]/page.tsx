@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 
 import { useChannelId } from "@/hooks/use-channel-id";
+import { useThreadPanel } from "@/hooks/use-thread-panel";
+import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { useGetChannel } from "@/features/channels/api/use-get-channel";
 import { Id } from "../../../../../../convex/_generated/dataModel";
 
@@ -14,23 +16,37 @@ import { Profile } from "./profile";
 import { Thread } from "./thread";
 
 const ChannelPage = () => {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-full items-center justify-center">
+          <Loader2 className="size-6 animate-spin text-muted-foreground" />
+        </div>
+      }
+    >
+      <ChannelPageContent />
+    </Suspense>
+  );
+};
+
+const ChannelPageContent = () => {
   const channelId = useChannelId();
+  const workspaceId = useWorkspaceId();
   const { data: channel, isLoading } = useGetChannel({ channelId });
-  const [parentMessageId, setParentMessageId] = useState<Id<"messages"> | null>(null);
+  const { parentMessageId, openThread, closeThread } = useThreadPanel(channelId);
   const [profileMemberId, setProfileMemberId] = useState<Id<"members"> | null>(null);
 
   useEffect(() => {
-    setParentMessageId(null);
     setProfileMemberId(null);
   }, [channelId]);
 
-  const openThread = (messageId: Id<"messages">) => {
+  const handleOpenThread = (messageId: Id<"messages">) => {
     setProfileMemberId(null);
-    setParentMessageId(messageId);
+    openThread(messageId);
   };
 
   const openProfile = (memberId: Id<"members">) => {
-    setParentMessageId(null);
+    closeThread();
     setProfileMemberId(memberId);
   };
 
@@ -58,15 +74,24 @@ const ChannelPage = () => {
           channelId={channelId}
           channelName={channel.name}
           channelCreatedAt={channel._creationTime}
-          onOpenThread={openThread}
+          onOpenThread={handleOpenThread}
           onOpenProfile={openProfile}
         />
-        <ChatInput placeholder={`Message #${channel.name}`} />
+        <ChatInput
+          key={channelId}
+          placeholder={`Message #${channel.name}`}
+          draftKey={`channel:${workspaceId}:${channelId}`}
+          draftLabel={`#${channel.name}`}
+          draftHref={`/workspace/${workspaceId}/channel/${channelId}`}
+        />
       </div>
       {parentMessageId ? (
         <Thread
+          key={parentMessageId}
           messageId={parentMessageId}
-          onClose={() => setParentMessageId(null)}
+          draftLabel={`Thread in #${channel.name}`}
+          draftHref={`/workspace/${workspaceId}/channel/${channelId}?thread=${parentMessageId}`}
+          onClose={closeThread}
           onOpenProfile={openProfile}
         />
       ) : profileMemberId ? (
