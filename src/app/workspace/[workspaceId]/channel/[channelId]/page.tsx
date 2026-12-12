@@ -10,16 +10,29 @@ import { Id } from "../../../../../../convex/_generated/dataModel";
 import { ChannelHeader } from "./header";
 import { ChatInput } from "./chat-input";
 import { MessageList } from "./message-list";
+import { Profile } from "./profile";
 import { Thread } from "./thread";
 
 const ChannelPage = () => {
   const channelId = useChannelId();
   const { data: channel, isLoading } = useGetChannel({ channelId });
   const [parentMessageId, setParentMessageId] = useState<Id<"messages"> | null>(null);
+  const [profileMemberId, setProfileMemberId] = useState<Id<"members"> | null>(null);
 
   useEffect(() => {
     setParentMessageId(null);
+    setProfileMemberId(null);
   }, [channelId]);
+
+  const openThread = (messageId: Id<"messages">) => {
+    setProfileMemberId(null);
+    setParentMessageId(messageId);
+  };
+
+  const openProfile = (memberId: Id<"members">) => {
+    setParentMessageId(null);
+    setProfileMemberId(memberId);
+  };
 
   if (isLoading || !channelId) {
     return (
@@ -45,7 +58,8 @@ const ChannelPage = () => {
           channelId={channelId}
           channelName={channel.name}
           channelCreatedAt={channel._creationTime}
-          onOpenThread={setParentMessageId}
+          onOpenThread={openThread}
+          onOpenProfile={openProfile}
         />
         <ChatInput placeholder={`Message #${channel.name}`} />
       </div>
@@ -53,6 +67,12 @@ const ChannelPage = () => {
         <Thread
           messageId={parentMessageId}
           onClose={() => setParentMessageId(null)}
+          onOpenProfile={openProfile}
+        />
+      ) : profileMemberId ? (
+        <Profile
+          memberId={profileMemberId}
+          onClose={() => setProfileMemberId(null)}
         />
       ) : null}
     </div>

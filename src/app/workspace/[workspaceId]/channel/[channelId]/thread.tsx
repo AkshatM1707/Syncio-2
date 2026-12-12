@@ -31,6 +31,7 @@ const Editor = dynamic(() => import("@/components/editor"), {
 interface ThreadProps {
   messageId: Id<"messages">;
   onClose: () => void;
+  onOpenProfile: (memberId: Id<"members">) => void;
 }
 
 function isSameDay(left: number, right: number) {
@@ -43,7 +44,7 @@ function isSameDay(left: number, right: number) {
   );
 }
 
-export const Thread = ({ messageId, onClose }: ThreadProps) => {
+export const Thread = ({ messageId, onClose, onOpenProfile }: ThreadProps) => {
   const workspaceId = useWorkspaceId();
   const channelId = useChannelId();
   const { data: message, isLoading } = useGetMessage({ id: messageId });
@@ -137,6 +138,7 @@ export const Thread = ({ messageId, onClose }: ThreadProps) => {
               currentMemberId={currentMember?._id}
               hideThread
               onThread={() => {}}
+              onOpenProfile={onOpenProfile}
               onDeleted={onClose}
             />
             <div className="my-3 h-px bg-[#e8e8e8]" />
@@ -164,6 +166,7 @@ export const Thread = ({ messageId, onClose }: ThreadProps) => {
                     currentMemberId={currentMember?._id}
                     hideThread
                     onThread={() => {}}
+                    onOpenProfile={onOpenProfile}
                   />
                 );
               })

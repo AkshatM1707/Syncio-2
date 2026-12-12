@@ -12,6 +12,7 @@ import { Id } from "../../../../../../convex/_generated/dataModel";
 
 import { ChatInput } from "../../channel/[channelId]/chat-input";
 import { MessageList } from "../../channel/[channelId]/message-list";
+import { Profile } from "../../channel/[channelId]/profile";
 import { Thread } from "../../channel/[channelId]/thread";
 import { ConversationHeader } from "./header";
 
@@ -22,6 +23,7 @@ const MemberPage = () => {
   const { mutate: getOrCreateConversation } = useCreateOrGetConversation();
   const [conversationId, setConversationId] = useState<Id<"conversations"> | null>(null);
   const [parentMessageId, setParentMessageId] = useState<Id<"messages"> | null>(null);
+  const [profileMemberId, setProfileMemberId] = useState<Id<"members"> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -30,6 +32,7 @@ const MemberPage = () => {
     let cancelled = false;
     setConversationId(null);
     setParentMessageId(null);
+    setProfileMemberId(null);
     setError(null);
 
     getOrCreateConversation({ workspaceId, memberId })
@@ -66,6 +69,16 @@ const MemberPage = () => {
 
   const name = memberDisplayName(member.user.name);
 
+  const openThread = (messageId: Id<"messages">) => {
+    setProfileMemberId(null);
+    setParentMessageId(messageId);
+  };
+
+  const openProfile = (id: Id<"members">) => {
+    setParentMessageId(null);
+    setProfileMemberId(id);
+  };
+
   return (
     <div className="flex h-full min-h-0">
       <div className="flex h-full min-w-0 flex-1 flex-col">
@@ -76,7 +89,8 @@ const MemberPage = () => {
             channelName={name}
             channelCreatedAt={member._creationTime}
             memberImageUrl={member.user.imageUrl}
-            onOpenThread={setParentMessageId}
+            onOpenThread={openThread}
+            onOpenProfile={openProfile}
           />
         ) : null}
         <ChatInput
@@ -88,6 +102,12 @@ const MemberPage = () => {
         <Thread
           messageId={parentMessageId}
           onClose={() => setParentMessageId(null)}
+          onOpenProfile={openProfile}
+        />
+      ) : profileMemberId ? (
+        <Profile
+          memberId={profileMemberId}
+          onClose={() => setProfileMemberId(null)}
         />
       ) : null}
     </div>

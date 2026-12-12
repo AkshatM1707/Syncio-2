@@ -12,6 +12,19 @@ function isPlaceholderName(name: string) {
   return /^null(\s+null)?$/i.test(name.trim());
 }
 
+export function primaryEmailFromClerk(data: UserJSON) {
+  const primary =
+    data.email_addresses.find((email) => email.id === data.primary_email_address_id) ??
+    data.email_addresses[0];
+  return cleanEmail(primary?.email_address);
+}
+
+function cleanEmail(value: string | null | undefined) {
+  const trimmed = value?.trim().toLowerCase() ?? "";
+  if (!trimmed || !trimmed.includes("@") || trimmed.length > 320) return undefined;
+  return trimmed;
+}
+
 export function displayNameFromClerk(data: UserJSON) {
   const direct = [cleanNamePart(data.first_name), cleanNamePart(data.last_name)]
     .filter(Boolean)
@@ -30,10 +43,7 @@ export function displayNameFromClerk(data: UserJSON) {
   const username = cleanNamePart(data.username);
   if (username) return username;
 
-  const primaryEmail =
-    data.email_addresses.find((email) => email.id === data.primary_email_address_id) ??
-    data.email_addresses[0];
-  const emailName = primaryEmail?.email_address.split("@")[0]?.trim();
+  const emailName = primaryEmailFromClerk(data)?.split("@")[0]?.trim();
   if (emailName) return emailName;
 
   return "Member";
@@ -72,6 +82,7 @@ export const syncCurrent = mutation({
   args: {
     name: v.string(),
     imageUrl: v.optional(v.string()),
+    email: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
@@ -88,17 +99,23 @@ export const syncCurrent = mutation({
           ? existing.name
           : "Member";
     const imageUrl = cleanImageUrl(args.imageUrl) ?? existing?.imageUrl;
+    const email = cleanEmail(args.email) ?? existing?.email;
 
     if (existing === null) {
       return await ctx.db.insert("users", {
         name,
         externalId: identity.subject,
         imageUrl,
+        email,
       });
     }
 
-    if (existing.name !== name || existing.imageUrl !== imageUrl) {
-      await ctx.db.patch(existing._id, { name, imageUrl });
+    if (
+      existing.name !== name ||
+      existing.imageUrl !== imageUrl ||
+      existing.email !== email
+    ) {
+      await ctx.db.patch(existing._id, { name, imageUrl, email });
     }
 
     return existing._id;
@@ -112,6 +129,7 @@ export const upsertFromClerk = internalMutation({
       name: displayNameFromClerk(data),
       externalId: data.id,
       imageUrl: imageFromClerk(data),
+      email: primaryEmailFromClerk(data),
     };
 
     const user = await userByExternalId(ctx, data.id);

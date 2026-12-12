@@ -23,6 +23,7 @@ interface MessageListProps {
   channelCreatedAt: number;
   memberImageUrl?: string;
   onOpenThread: (messageId: Id<"messages">) => void;
+  onOpenProfile: (memberId: Id<"members">) => void;
 }
 
 function isSameDay(left: number, right: number) {
@@ -110,6 +111,7 @@ export const MessageList = ({
   channelCreatedAt,
   memberImageUrl,
   onOpenThread,
+  onOpenProfile,
 }: MessageListProps) => {
   const workspaceId = useWorkspaceId();
   const { results, status, loadMore } = useGetMessages({
@@ -260,6 +262,7 @@ export const MessageList = ({
                   isAuthor={!!currentMember && message.memberId === currentMember._id}
                   currentMemberId={currentMember?._id}
                   onThread={onOpenThread}
+                  onOpenProfile={onOpenProfile}
                 />
               </div>
             );

@@ -54,10 +54,11 @@ interface MessageProps {
   currentMemberId?: Id<"members">;
   hideThread?: boolean;
   onThread: (messageId: Id<"messages">) => void;
+  onOpenProfile: (memberId: Id<"members">) => void;
   onDeleted?: (messageId: Id<"messages">) => void;
 }
 
-function initials(name: string) {
+export function messageInitials(name: string) {
   return name
     .split(" ")
     .filter(Boolean)
@@ -66,7 +67,7 @@ function initials(name: string) {
     .join("");
 }
 
-function colorFor(name: string) {
+export function messageAvatarColor(name: string) {
   let hash = 0;
   for (const char of name) {
     hash = (hash + char.charCodeAt(0)) % AVATAR_COLORS.length;
@@ -92,6 +93,7 @@ export const Message = ({
   currentMemberId,
   hideThread,
   onThread,
+  onOpenProfile,
   onDeleted,
 }: MessageProps) => {
   const [editing, setEditing] = useState(false);
@@ -193,20 +195,33 @@ export const Message = ({
             {formatTime(message._creationTime)}
           </time>
         ) : (
-          <Avatar className="mt-0.5 size-9">
-            <AvatarImage src={message.user.imageUrl} alt={message.user.name} />
-            <AvatarFallback
-              className="text-xs font-semibold text-white"
-              style={{ backgroundColor: colorFor(message.user.name) }}
-            >
-              {initials(message.user.name) || "?"}
-            </AvatarFallback>
-          </Avatar>
+          <button
+            type="button"
+            onClick={() => onOpenProfile(message.memberId)}
+            aria-label={`View ${message.user.name}'s profile`}
+            className="mt-0.5 shrink-0 rounded-full"
+          >
+            <Avatar className="size-9">
+              <AvatarImage src={message.user.imageUrl} alt={message.user.name} />
+              <AvatarFallback
+                className="text-xs font-semibold text-white"
+                style={{ backgroundColor: messageAvatarColor(message.user.name) }}
+              >
+                {messageInitials(message.user.name) || "?"}
+              </AvatarFallback>
+            </Avatar>
+          </button>
         )}
         <div className="min-w-0 flex-1">
           {compact ? null : (
             <div className="flex items-baseline gap-2">
-              <span className="text-sm font-bold text-[#1d1c1d]">{message.user.name}</span>
+              <button
+                type="button"
+                onClick={() => onOpenProfile(message.memberId)}
+                className="text-sm font-bold text-[#1d1c1d] hover:underline"
+              >
+                {message.user.name}
+              </button>
               <time
                 dateTime={new Date(message._creationTime).toISOString()}
                 className="text-xs text-[#616061]"

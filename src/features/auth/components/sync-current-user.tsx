@@ -15,19 +15,20 @@ export function SyncCurrentUser() {
 
   const name = user ? displayNameFromClerkUser(user) : "";
   const imageUrl = user?.imageUrl;
+  const email = user?.primaryEmailAddress?.emailAddress;
   const userId = user?.id;
 
   useEffect(() => {
     if (!isAuthenticated || !isLoaded || !userId) return;
 
-    const key = `${userId}|${name}|${imageUrl ?? ""}`;
+    const key = `${userId}|${name}|${imageUrl ?? ""}|${email ?? ""}`;
     if (lastSynced.current === key) return;
     lastSynced.current = key;
 
-    void syncCurrent({ name, imageUrl }).catch(() => {
+    void syncCurrent({ name, imageUrl, email }).catch(() => {
       lastSynced.current = "";
     });
-  }, [imageUrl, isAuthenticated, isLoaded, name, syncCurrent, userId]);
+  }, [email, imageUrl, isAuthenticated, isLoaded, name, syncCurrent, userId]);
 
   return null;
 }
