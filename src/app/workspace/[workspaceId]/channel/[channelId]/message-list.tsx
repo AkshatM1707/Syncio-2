@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   MESSAGE_BATCH_SIZE,
   useGetMessages,
@@ -16,9 +17,11 @@ import { Message } from "./message";
 const COMPACT_WINDOW_MS = 5 * 60 * 1000;
 
 interface MessageListProps {
-  channelId: Id<"channels">;
+  channelId?: Id<"channels">;
+  conversationId?: Id<"conversations">;
   channelName: string;
   channelCreatedAt: number;
+  memberImageUrl?: string;
   onOpenThread: (messageId: Id<"messages">) => void;
 }
 
@@ -76,18 +79,48 @@ function ChannelHero({
   );
 }
 
+function ConversationHero({
+  name,
+  imageUrl,
+}: {
+  name: string;
+  imageUrl?: string;
+}) {
+  return (
+    <div className="px-2 pb-3">
+      <Avatar className="mb-2 size-16">
+        <AvatarImage src={imageUrl} alt={name} />
+        <AvatarFallback className="bg-sky-500 text-2xl font-medium text-white">
+          {name.charAt(0).toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
+      <h2 className="text-2xl font-bold text-[#1d1c1d]">{name}</h2>
+      <p className="mt-1 text-sm text-[#616061]">
+        This conversation is just between you and{" "}
+        <span className="font-bold text-[#1d1c1d]">{name}</span>.
+      </p>
+    </div>
+  );
+}
+
 export const MessageList = ({
   channelId,
+  conversationId,
   channelName,
   channelCreatedAt,
+  memberImageUrl,
   onOpenThread,
 }: MessageListProps) => {
   const workspaceId = useWorkspaceId();
-  const { results, status, loadMore } = useGetMessages({ channelId });
+  const { results, status, loadMore } = useGetMessages({
+    channelId,
+    conversationId,
+  });
   const { data: currentMember } = useCurrentMember({ workspaceId });
+  const scopeId = conversationId ?? channelId;
   const containerRef = useRef<HTMLDivElement>(null);
   const stickToBottomRef = useRef(true);
-  const channelIdRef = useRef(channelId);
+  const channelIdRef = useRef(scopeId);
   const previousOldestIdRef = useRef<string | undefined>(undefined);
   const previousNewestIdRef = useRef<string | undefined>(undefined);
   const previousStatusRef = useRef(status);
@@ -97,8 +130,8 @@ export const MessageList = ({
   const reachedBeginning = status === "Exhausted";
 
   useLayoutEffect(() => {
-    if (channelIdRef.current !== channelId) {
-      channelIdRef.current = channelId;
+    if (channelIdRef.current !== scopeId) {
+      channelIdRef.current = scopeId;
       stickToBottomRef.current = true;
       previousOldestIdRef.current = undefined;
       previousNewestIdRef.current = undefined;
@@ -151,7 +184,7 @@ export const MessageList = ({
     ) {
       loadMore(MESSAGE_BATCH_SIZE);
     }
-  }, [channelId, currentMember, loadMore, results, status]);
+  }, [currentMember, loadMore, results, scopeId, status]);
 
   const handleScroll = () => {
     const container = containerRef.current;
@@ -181,7 +214,11 @@ export const MessageList = ({
     >
       {items.length === 0 ? (
         <div className="flex h-full items-end pb-2">
-          <ChannelHero channelName={channelName} createdAt={channelCreatedAt} />
+          {conversationId ? (
+            <ConversationHero name={channelName} imageUrl={memberImageUrl} />
+          ) : (
+            <ChannelHero channelName={channelName} createdAt={channelCreatedAt} />
+          )}
         </div>
       ) : (
         <div className="relative flex flex-col">
@@ -191,7 +228,11 @@ export const MessageList = ({
             </div>
           ) : null}
           {reachedBeginning ? (
-            <ChannelHero channelName={channelName} createdAt={channelCreatedAt} />
+            conversationId ? (
+              <ConversationHero name={channelName} imageUrl={memberImageUrl} />
+            ) : (
+              <ChannelHero channelName={channelName} createdAt={channelCreatedAt} />
+            )
           ) : null}
           {items.map((message, index) => {
             const previous = items[index - 1];

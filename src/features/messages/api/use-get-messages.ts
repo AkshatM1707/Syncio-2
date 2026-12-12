@@ -8,16 +8,25 @@ import { Id } from "../../../../convex/_generated/dataModel";
 export const MESSAGE_BATCH_SIZE = 6;
 
 interface UseGetMessagesProps {
-  channelId: Id<"channels"> | undefined;
+  channelId?: Id<"channels">;
+  conversationId?: Id<"conversations">;
 }
 
-export const useGetMessages = ({ channelId }: UseGetMessagesProps) => {
+export const useGetMessages = ({
+  channelId,
+  conversationId,
+}: UseGetMessagesProps) => {
   const { isAuthenticated } = useConvexAuth();
-  const { results, status, loadMore } = usePaginatedQuery(
+  const channel = usePaginatedQuery(
     api.messages.list,
     isAuthenticated && channelId ? { channelId } : "skip",
     { initialNumItems: MESSAGE_BATCH_SIZE }
   );
+  const conversation = usePaginatedQuery(
+    api.messages.listByConversation,
+    isAuthenticated && conversationId ? { conversationId } : "skip",
+    { initialNumItems: MESSAGE_BATCH_SIZE }
+  );
 
-  return { results, status, loadMore };
+  return conversationId ? conversation : channel;
 };

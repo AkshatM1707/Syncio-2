@@ -82,7 +82,8 @@ export const Thread = ({ messageId, onClose }: ThreadProps) => {
   };
 
   const handleSubmit = async ({ body, image }: EditorValue) => {
-    if (!channelId) return;
+    if (!message) return;
+    if (!channelId && !message.conversationId) return;
 
     setIsUploading(true);
     try {
@@ -93,6 +94,7 @@ export const Thread = ({ messageId, onClose }: ThreadProps) => {
           image: storageId,
           workspaceId,
           channelId,
+          conversationId: channelId ? undefined : message.conversationId,
           parentMessageId: messageId,
         },
         { throwError: true }

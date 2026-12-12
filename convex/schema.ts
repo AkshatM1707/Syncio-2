@@ -31,7 +31,13 @@ const schema = defineSchema({
     workspaceId: v.id("workspaces"),
     memberOneId: v.id("members"),
     memberTwoId: v.id("members"),
-  }).index("by_workspace_id", ["workspaceId"]),
+  })
+    .index("by_workspace_id", ["workspaceId"])
+    .index("by_workspace_id_member_one_id_member_two_id", [
+      "workspaceId",
+      "memberOneId",
+      "memberTwoId",
+    ]),
   messages: defineTable({
     body: v.string(),
     image: v.optional(v.id("_storage")),

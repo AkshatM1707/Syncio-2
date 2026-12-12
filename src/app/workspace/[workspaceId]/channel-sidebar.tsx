@@ -21,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { useChannelId } from "@/hooks/use-channel-id";
+import { useMemberId } from "@/hooks/use-member-id";
 import { useGetWorkspace } from "@/features/workspaces/api/use-get-workspace-by-id";
 import { useGetChannels } from "@/features/channels/api/use-get-channels";
 import { useCreateChannel } from "@/features/channels/api/use-create-channel";
@@ -36,6 +37,7 @@ export const ChannelSidebar = () => {
   const router = useRouter();
   const workspaceId = useWorkspaceId();
   const channelId = useChannelId();
+  const memberId = useMemberId();
   const { user } = useUser();
 
   const threadsHref = `/workspace/${workspaceId}/threads`;
@@ -238,11 +240,18 @@ export const ChannelSidebar = () => {
                   const imageUrl = isYou
                     ? user?.imageUrl || member.user.imageUrl
                     : member.user.imageUrl;
+                  const isActive = memberId === member._id;
 
                   return (
-                    <div
+                    <Link
                       key={member._id}
-                      className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] text-white/90"
+                      href={`/workspace/${workspaceId}/member/${member._id}`}
+                      className={cn(
+                        "flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] transition-colors",
+                        isActive
+                          ? "bg-[#1164A3] font-medium text-white"
+                          : "text-white/90 hover:bg-white/10"
+                      )}
                     >
                       <Avatar className="size-5 shrink-0">
                         <AvatarImage src={imageUrl} alt={name} />
@@ -254,7 +263,7 @@ export const ChannelSidebar = () => {
                         {name}
                         {isYou ? " (you)" : ""}
                       </span>
-                    </div>
+                    </Link>
                   );
                 })
               ) : (

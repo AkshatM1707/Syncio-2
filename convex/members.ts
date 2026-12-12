@@ -82,7 +82,13 @@ export const getById = query({
 
     if (!currentMember) return null;
 
-    return member;
+    const user = await ctx.db.get(member.userId);
+    if (!user) return null;
+
+    return {
+      ...member,
+      user,
+    };
   },
 });
 

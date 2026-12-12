@@ -23,9 +23,10 @@ const Editor = dynamic(() => import("@/components/editor"), {
 
 interface ChatInputProps {
   placeholder: string;
+  conversationId?: Id<"conversations">;
 }
 
-export const ChatInput = ({ placeholder }: ChatInputProps) => {
+export const ChatInput = ({ placeholder, conversationId }: ChatInputProps) => {
   const workspaceId = useWorkspaceId();
   const channelId = useChannelId();
   const { mutate: createMessage, isPending } = useCreateMessage();
@@ -55,13 +56,15 @@ export const ChatInput = ({ placeholder }: ChatInputProps) => {
   };
 
   const handleSubmit = async ({ body, image }: EditorValue) => {
-    if (!channelId) return;
+    if (!conversationId && !channelId) return;
 
     setIsUploading(true);
     try {
       const storageId = image ? await uploadImage(image) : undefined;
       await createMessage(
-        { body, image: storageId, workspaceId, channelId },
+        conversationId
+          ? { body, image: storageId, workspaceId, conversationId }
+          : { body, image: storageId, workspaceId, channelId },
         { throwError: true }
       );
     } catch (error) {
@@ -76,7 +79,7 @@ export const ChatInput = ({ placeholder }: ChatInputProps) => {
   return (
     <footer className="shrink-0 px-5 pb-4">
       <Editor
-        key={placeholder}
+        key={conversationId ?? placeholder}
         variant="create"
         placeholder={placeholder}
         disabled={isPending || isUploading}

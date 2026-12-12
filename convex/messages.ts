@@ -104,6 +104,7 @@ const enrichMessage = async (ctx: QueryCtx, message: Doc<"messages">) => {
     image,
     memberId: message.memberId,
     channelId: message.channelId,
+    conversationId: message.conversationId,
     parentMessageId: message.parentMessageId,
     updatedAt: message.updatedAt,
     user: {
@@ -176,6 +177,53 @@ export const list = query({
           .eq("channelId", args.channelId)
           .eq("parentMessageId", undefined)
           .eq("conversationId", undefined)
+      )
+      .order("desc")
+      .paginate(args.paginationOpts);
+
+    return {
+      ...result,
+      page: await Promise.all(
+        result.page.map((message) => enrichMessage(ctx, message))
+      ),
+    };
+  },
+});
+
+export const listByConversation = query({
+  args: {
+    conversationId: v.id("conversations"),
+    paginationOpts: paginationOptsValidator,
+  },
+  handler: async (ctx, args) => {
+    const user = await getCurrentUser(ctx);
+    const conversation = user ? await ctx.db.get(args.conversationId) : null;
+    const member =
+      user && conversation
+        ? await getMember(ctx, conversation.workspaceId, user._id)
+        : null;
+
+    const isParticipant =
+      !!member &&
+      !!conversation &&
+      (conversation.memberOneId === member._id ||
+        conversation.memberTwoId === member._id);
+
+    if (!user || !conversation || !isParticipant) {
+      return {
+        page: [],
+        isDone: true,
+        continueCursor: "",
+      };
+    }
+
+    const result = await ctx.db
+      .query("messages")
+      .withIndex("by_channel_id_parent_message_id_conversation_id", (q) =>
+        q
+          .eq("channelId", undefined)
+          .eq("parentMessageId", undefined)
+          .eq("conversationId", args.conversationId)
       )
       .order("desc")
       .paginate(args.paginationOpts);
