@@ -1,10 +1,16 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useConvexAuth, useQuery } from "convex/react";
+
 import { Sidebar } from "./sidebar";
 import { Toolbar } from "./toolbar";
 import { ChannelSidebar } from "./channel-sidebar";
 import { SearchModal } from "@/features/workspaces/components/search-modal";
 import { WorkspaceInfoModal } from "@/features/workspaces/components/workspace-info-modal";
+import { useWorkspaceId } from "@/hooks/use-workspace-id";
+import { api } from "../../../../convex/_generated/api";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -16,6 +22,21 @@ interface WorkspaceIdLayoutProps {
 }
 
 const WorkspaceIdLayout = ({ children }: WorkspaceIdLayoutProps) => {
+  const router = useRouter();
+  const workspaceId = useWorkspaceId();
+  const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
+  const currentMember = useQuery(
+    api.members.getCurrent,
+    isAuthenticated ? { workspaceId } : "skip"
+  );
+
+  useEffect(() => {
+    if (authLoading || !isAuthenticated || currentMember === undefined) return;
+    if (currentMember === null) {
+      router.replace("/");
+    }
+  }, [authLoading, currentMember, isAuthenticated, router]);
+
   return (
     <div className="h-full">
       <Toolbar />

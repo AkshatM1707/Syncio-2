@@ -13,9 +13,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
 import { Loader2, MoreVertical, ShieldAlert, Trash, ShieldCheck } from "lucide-react";
 import { memberDisplayName } from "@/features/auth/lib/profile";
 import { useState } from "react";
+import { Id } from "../../../../../convex/_generated/dataModel";
 import {
   Dialog,
   DialogContent,
@@ -30,10 +32,10 @@ export default function MembersPage() {
   const { data: members, isLoading: loadingMembers } = useGetMembers({ workspaceId });
   const { data: currentMember, isLoading: loadingCurrentMember } = useCurrentMember({ workspaceId });
 
-  const { mutate: updateRole } = useUpdateMemberRole();
-  const { mutate: removeMember } = useRemoveMember();
+  const { mutate: updateRole, isPending: isUpdatingRole } = useUpdateMemberRole();
+  const { mutate: removeMember, isPending: isRemoving } = useRemoveMember();
 
-  const [memberToRemove, setMemberToRemove] = useState<string | null>(null);
+  const [memberToRemove, setMemberToRemove] = useState<Id<"members"> | null>(null);
 
   if (loadingMembers || loadingCurrentMember) {
     return (
@@ -45,23 +47,34 @@ export default function MembersPage() {
 
   const isAdmin = currentMember?.role === "admin";
 
-  const handleUpdateRole = async (memberId: string, role: "admin" | "member") => {
-    try {
-      await updateRole({ id: memberId as any, role });
-    } catch (error) {
-      console.error(error);
-      // Would typically use toast here
-    }
+  const handleUpdateRole = (memberId: Id<"members">, role: "admin" | "member") => {
+    void updateRole(
+      { id: memberId, role },
+      {
+        onSuccess() {
+          toast.success(role === "admin" ? "Promoted to admin" : "Changed to member");
+        },
+        onError(error) {
+          toast.error(error.message);
+        },
+      }
+    );
   };
 
-  const handleRemove = async () => {
+  const handleRemove = () => {
     if (!memberToRemove) return;
-    try {
-      await removeMember({ id: memberToRemove as any });
-      setMemberToRemove(null);
-    } catch (error) {
-      console.error(error);
-    }
+    void removeMember(
+      { id: memberToRemove },
+      {
+        onSuccess() {
+          toast.success("Member removed");
+          setMemberToRemove(null);
+        },
+        onError(error) {
+          toast.error(error.message);
+        },
+      }
+    );
   };
 
   return (
@@ -114,6 +127,7 @@ export default function MembersPage() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem
+                      disabled={isUpdatingRole || isRemoving}
                       onClick={() =>
                         handleUpdateRole(
                           member._id,
@@ -124,6 +138,7 @@ export default function MembersPage() {
                       {member.role === "admin" ? "Demote to Member" : "Promote to Admin"}
                     </DropdownMenuItem>
                     <DropdownMenuItem
+                      disabled={isUpdatingRole || isRemoving}
                       className="text-destructive focus:text-destructive"
                       onClick={() => setMemberToRemove(member._id)}
                     >
@@ -150,8 +165,8 @@ export default function MembersPage() {
             <Button variant="outline" onClick={() => setMemberToRemove(null)}>
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleRemove}>
-              Remove Member
+            <Button variant="destructive" disabled={isRemoving} onClick={handleRemove}>
+              {isRemoving ? "Removing..." : "Remove Member"}
             </Button>
           </DialogFooter>
         </DialogContent>

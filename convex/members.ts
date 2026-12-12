@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { Id } from "./_generated/dataModel";
 
 const getUserId = async (ctx: any) => {
   const identity = await ctx.auth.getUserIdentity();
@@ -170,14 +169,7 @@ export const leave = mutation({
     if (!member) throw new Error("Not a member");
 
     if (member.role === "admin") {
-      const admins = await ctx.db
-        .query("members")
-        .withIndex("by_workspace_id", (q) => q.eq("workspaceId", args.workspaceId))
-        .filter((q) => q.eq(q.field("role"), "admin"))
-        .collect();
-      if (admins.length === 1) {
-        throw new Error("Cannot leave as the only admin");
-      }
+      throw new Error("Admins cannot leave the workspace");
     }
 
     await ctx.db.delete(member._id);

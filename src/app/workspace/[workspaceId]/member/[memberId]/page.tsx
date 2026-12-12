@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 import { memberDisplayName } from "@/features/auth/lib/profile";
@@ -17,6 +18,7 @@ import { Thread } from "../../channel/[channelId]/thread";
 import { ConversationHeader } from "./header";
 
 const MemberPage = () => {
+  const router = useRouter();
   const workspaceId = useWorkspaceId();
   const memberId = useMemberId();
   const { data: member, isLoading: memberLoading } = useGetMember({ id: memberId });
@@ -25,6 +27,12 @@ const MemberPage = () => {
   const [parentMessageId, setParentMessageId] = useState<Id<"messages"> | null>(null);
   const [profileMemberId, setProfileMemberId] = useState<Id<"members"> | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!memberLoading && member === null) {
+      router.replace(`/workspace/${workspaceId}`);
+    }
+  }, [member, memberLoading, router, workspaceId]);
 
   useEffect(() => {
     if (!memberId) return;
@@ -82,7 +90,11 @@ const MemberPage = () => {
   return (
     <div className="flex h-full min-h-0">
       <div className="flex h-full min-w-0 flex-1 flex-col">
-        <ConversationHeader name={name} imageUrl={member.user.imageUrl} />
+        <ConversationHeader
+          name={name}
+          imageUrl={member.user.imageUrl}
+          onOpenProfile={() => openProfile(member._id)}
+        />
         {conversationId ? (
           <MessageList
             conversationId={conversationId}
