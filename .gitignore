@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+tests/moderation/.bundle
 
 # next.js
 /.next/

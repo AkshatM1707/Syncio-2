@@ -3,6 +3,7 @@ import { v } from "convex/values";
 
 import { Doc, Id } from "./_generated/dataModel";
 import { MutationCtx, mutation, query, QueryCtx } from "./_generated/server";
+import { enqueueModeration } from "./moderationRecords";
 import { getCurrentUser } from "./users";
 
 const EMPTY_BODIES = new Set(["", "<p></p>", "<p><br></p>"]);
@@ -450,10 +451,14 @@ export const update = mutation({
       throw new Error("Message is required");
     }
 
+    const updatedAt = Date.now();
     await ctx.db.patch(args.id, {
       body,
-      updatedAt: Date.now(),
+      updatedAt,
     });
+
+    const updated = await ctx.db.get(args.id);
+    if (updated) await enqueueModeration(ctx, updated);
 
     return args.id;
   },
@@ -785,6 +790,9 @@ export const create = mutation({
       parentMessageId: args.parentMessageId,
       conversationId,
     });
+
+    const message = await ctx.db.get(messageId);
+    if (message) await enqueueModeration(ctx, message);
 
     return messageId;
   },

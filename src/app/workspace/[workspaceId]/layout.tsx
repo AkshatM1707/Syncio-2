@@ -9,6 +9,7 @@ import { Toolbar } from "./toolbar";
 import { ChannelSidebar } from "./channel-sidebar";
 import { SearchModal } from "@/features/workspaces/components/search-modal";
 import { WorkspaceInfoModal } from "@/features/workspaces/components/workspace-info-modal";
+import { ModerationNotice } from "./moderation-notice";
 import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { api } from "../../../../convex/_generated/api";
 import {
@@ -67,6 +68,7 @@ const WorkspaceIdLayout = ({ children }: WorkspaceIdLayoutProps) => {
       </div>
       <SearchModal />
       <WorkspaceInfoModal />
+      <ModerationNotice />
     </div>
   );
 };

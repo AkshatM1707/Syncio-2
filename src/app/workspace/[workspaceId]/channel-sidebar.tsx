@@ -12,6 +12,7 @@ import {
   MessageSquareText,
   Plus,
   SendHorizonal,
+  ShieldAlert,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -51,9 +52,11 @@ export const ChannelSidebar = () => {
   const pathname = usePathname();
   const threadsHref = `/workspace/${workspaceId}/threads`;
   const draftsHref = `/workspace/${workspaceId}/drafts`;
+  const moderationHref = `/workspace/${workspaceId}/moderation`;
   const drafts = useDrafts(workspaceId);
   const threadsActive = pathname === threadsHref;
   const draftsActive = pathname === draftsHref;
+  const moderationActive = pathname === moderationHref;
 
   const { data: workspace } = useGetWorkspace({
     id: workspaceId,
@@ -148,6 +151,25 @@ export const ChannelSidebar = () => {
               </span>
             ) : null}
           </Link>
+          {isAdmin ? (
+            <Link
+              href={moderationHref}
+              className={cn(
+                "flex items-center gap-1.5 rounded-md px-2 py-1 text-[15px] transition-colors",
+                moderationActive
+                  ? "bg-[#1164A3] font-medium text-white"
+                  : "text-white/90 hover:bg-white/10",
+              )}
+            >
+              <ShieldAlert
+                className={cn(
+                  "size-4 shrink-0",
+                  moderationActive ? "text-white" : "text-white/60",
+                )}
+              />
+              <span className="truncate">Moderation</span>
+            </Link>
+          ) : null}
         </nav>
 
         <div className="mb-1 flex items-center justify-between px-1">

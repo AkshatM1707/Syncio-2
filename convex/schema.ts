@@ -58,6 +58,47 @@ const schema = defineSchema({
       "parentMessageId",
       "conversationId",
     ]),
+  moderationResults: defineTable({
+    messageId: v.id("messages"),
+    workspaceId: v.id("workspaces"),
+    contentHash: v.string(),
+    messageVersion: v.number(),
+    senderId: v.id("members"),
+    category: v.optional(
+      v.union(
+        v.literal("harassment"),
+        v.literal("hate_speech"),
+        v.literal("profanity"),
+        v.literal("threat"),
+        v.literal("spam"),
+        v.literal("none"),
+      ),
+    ),
+    severity: v.optional(
+      v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
+    ),
+    confidence: v.optional(v.number()),
+    explanation: v.optional(v.string()),
+    evidence: v.optional(v.array(v.string())),
+    requiresHumanReview: v.boolean(),
+    isViolation: v.optional(v.boolean()),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("recorded"),
+      v.literal("reviewed"),
+      v.literal("dismissed"),
+      v.literal("actioned"),
+      v.literal("failed"),
+    ),
+    reviewedBy: v.optional(v.id("members")),
+    reviewedAt: v.optional(v.number()),
+    claimedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    error: v.optional(v.string()),
+  })
+    .index("by_message_id_and_content_hash", ["messageId", "contentHash"])
+    .index("by_workspace_id", ["workspaceId"])
+    .index("by_sender_id", ["senderId"]),
   reactions: defineTable({
     workspaceId: v.id("workspaces"),
     messageId: v.id("messages"),
